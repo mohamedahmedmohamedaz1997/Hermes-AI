@@ -1,0 +1,2856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#008069">
+<title>muse_Hermes</title>
+<style>
+/* ============ Design tokens (WhatsApp-current palette, light + dark) ============ */
+:root{
+  --bg:#efeae2; --bg2:#f0f2f5; --panel:#ffffff; --panel2:#f6f6f6;
+  --header:#008069; --header-deep:#075e54; --accent:#00a884; --accent-soft:#e7f8f3;
+  --outgoing:#d9fdd3; --incoming:#ffffff;
+  --text:#111b21; --text2:#3b4a54; --muted:#667781; --border:#e9edef; --border2:#d1d7db;
+  --gold:#b7791f; --gold-bg:#fef3c7; --red:#d92d20; --red-bg:#fee4e2;
+  --green:#25d366; --shadow:0 1px 2px rgba(11,20,26,.13),0 2px 8px rgba(11,20,26,.06);
+  --shadow-lg:0 8px 28px rgba(11,20,26,.22);
+  --r-lg:16px; --r-md:12px; --r-sm:8px;
+  --font:"Segoe UI",Roboto,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b141a; --bg2:#0b141a; --panel:#111b21; --panel2:#1f2c34;
+    --header:#1f2c34; --header-deep:#1f2c34; --accent:#00a884; --accent-soft:#0b3b32;
+    --outgoing:#005c4b; --incoming:#202c33;
+    --text:#e9edef; --text2:#aebac1; --muted:#8696a0; --border:#222d34; --border2:#374045;
+    --gold:#f0b429; --gold-bg:#3a2f0b; --red:#f15c6d; --red-bg:#3a1418;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.3);
+    --shadow-lg:0 8px 28px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;scroll-behavior:smooth}
+body{
+  font-family:var(--font); background:var(--bg); color:var(--text);
+  font-size:15px; line-height:1.55; -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;color:var(--text)}
+img,video{max-width:100%}
+a{color:var(--accent)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ============ App shell ============ */
+.app{max-width:760px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative}
+header.appbar{
+  background:var(--header); color:#fff; padding:10px 14px 0; flex:none;
+  box-shadow:var(--shadow); z-index:20;
+}
+.appbar-row{display:flex;align-items:center;gap:12px}
+.avatar{
+  width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:#fff;color:var(--header-deep);font-size:24px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  overflow:hidden;
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.appbar-titles{flex:1;min-width:0}
+.appbar-titles h1{font-size:18px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar-titles p{font-size:12.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar-titles p .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25d366;margin-inline-end:5px;vertical-align:1px}
+.appbar-titles p .dot.off{background:#f15c6d}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;
+}
+.icon-btn:active{background:rgba(255,255,255,.15)}
+.icon-btn svg{width:22px;height:22px}
+/* usage bar */
+.usage{padding:10px 2px 12px}
+.usage-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;gap:8px}
+.usage-top b{font-size:13px}
+.usage-top .reset{opacity:.85;white-space:nowrap}
+.usage-track{height:6px;border-radius:3px;background:rgba(255,255,255,.28);margin-top:6px;overflow:hidden}
+.usage-fill{height:100%;border-radius:3px;background:#25d366;transition:width .5s ease}
+.usage-fill.warn{background:#f0b429}
+.usage-fill.out{background:#f15c6d}
+.usage-note{font-size:12px;opacity:.9;margin-top:5px}
+/* Two chat lines (Hermes): the active-line pill in the header + the line
+   switcher in the drawer. Each line is its own chat screen. */
+.line-pill{display:inline-block;font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-inline-start:6px}
+.line-switch{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.line-switch button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
+.line-switch button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.line-switch button small{display:block;font-weight:400;font-size:11px;opacity:.85;margin-top:2px}
+
+main{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.view{flex:1;overflow-y:auto;display:none;flex-direction:column;scroll-behavior:smooth}
+.view.active{display:flex;animation:viewIn .22s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ============ Chat ============ */
+#messages{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain;
+  background:var(--bg);
+  background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:18px 18px;
+}
+.day-sep{align-self:center;background:var(--panel);color:var(--muted);font-size:12px;padding:4px 12px;border-radius:8px;box-shadow:var(--shadow);margin:6px 0}
+.msg{max-width:82%;padding:7px 10px 5px;border-radius:14px;box-shadow:var(--shadow);position:relative;word-break:break-word;content-visibility:auto;contain-intrinsic-size:auto 64px}
+.jump-btn{position:absolute;bottom:86px;inset-inline-end:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;z-index:20}
+.jump-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+/* ---------- agent mode ---------- */
+.agent-bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border);font-size:13px;color:var(--text2)}
+.agent-hint{flex:1;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-panel{flex:none;background:var(--panel);border-bottom:1px solid var(--border);padding:8px 12px;display:none;max-height:220px;overflow:auto}
+.conv-panel.show{display:block}
+.conv-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer}
+.conv-row:hover{background:rgba(0,0,0,.05)}
+.conv-row.sel{background:var(--accent-soft)}
+.conv-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.conv-act{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 5px}
+.conv-new{width:100%;margin-top:6px}
+.msg .quote{border-inline-start:3px solid var(--accent);background:rgba(0,0,0,.06);border-radius:6px;padding:4px 8px;margin-bottom:4px;font-size:12.5px;color:var(--text2);white-space:pre-wrap;word-break:break-word}
+.msg .msg-reply{opacity:.35;border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;line-height:1;padding:2px 4px}
+.msg:hover .msg-reply,.msg-reply:focus{opacity:1}
+.reply-bar{flex:none;display:none;align-items:center;gap:8px;background:var(--panel);border-top:1px solid var(--border);padding:6px 12px;font-size:12.5px;color:var(--text2)}
+.reply-bar.show{display:flex}
+.reply-bar .rq{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--accent);padding-inline-start:8px}
+.reply-bar button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px}
+.agent-steps{flex:none;margin:8px 12px 0;background:var(--panel);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow);padding:10px 12px;font-size:13.5px;display:none}
+.agent-steps.show{display:block}
+.agent-steps h3{margin:0 0 6px;font-size:13.5px;color:var(--text)}
+.astep{display:flex;gap:8px;align-items:flex-start;padding:3px 0;color:var(--text2);line-height:1.5}
+.astep .st{flex:none;width:20px;text-align:center}
+.astep.done{color:var(--text)}
+.astep.error{color:var(--red)}
+.astep .det{color:var(--muted);font-size:12px}
+.agent-quota{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.confirm-row{display:flex;gap:8px;margin-top:8px}
+.confirm-btn{flex:1;padding:9px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.confirm-btn.yes{background:var(--accent);color:#fff}
+.confirm-btn.no{background:var(--red-bg);color:var(--red)}
+/* ---------- box messages (text / code with copy) ---------- */
+.box-msg{background:var(--panel2);border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin:2px 0}
+.box-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:700;color:var(--text)}
+.box-head .lang{color:var(--muted);font-weight:400}
+.box-head .copy-btn{margin-inline-start:auto;padding:4px 10px;border:1px solid var(--border2);border-radius:8px;background:var(--panel);color:var(--accent);font-size:12.5px;font-weight:700;cursor:pointer}
+.box-body{padding:10px 12px;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.7;color:var(--text)}
+.box-body.code{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:13px;line-height:1.6;direction:ltr;text-align:left}
+.msg.new{animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+.msg.out{align-self:flex-start;background:var(--outgoing);border-start-start-radius:4px}
+.msg.in{align-self:flex-end;background:var(--incoming);border-start-end-radius:4px}
+.msg .mtext{white-space:pre-wrap}
+.msg .mtime{font-size:11px;color:var(--muted);text-align:end;margin-top:2px;display:flex;justify-content:flex-end;gap:4px;align-items:center}
+.msg .mtime .ticks{color:#53bdeb;font-weight:700;letter-spacing:-2px}
+.msg .model-tag{font-size:11px;color:var(--muted)}
+.msg .agent-tag{font-size:11px;color:var(--accent);font-weight:700}
+.msg .msg-del{opacity:.35;border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:2px 4px}
+.msg:hover .msg-del,.msg-del:focus{opacity:1}
+.msg img.att{border-radius:10px;display:block;margin-bottom:4px}
+.msg video.att,.msg audio.att{width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.file-chip{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.05);border-radius:10px;padding:9px 10px;margin-bottom:4px}
+.file-chip .fic{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.file-chip .fname{font-weight:600;font-size:14px;word-break:break-all}
+.file-chip .fsize{font-size:12px;color:var(--muted)}
+.file-chip .dl{margin-inline-start:auto;color:var(--accent);font-weight:700;font-size:13px;white-space:nowrap}
+.typing{align-self:flex-start;background:var(--incoming);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.quota-card{align-self:center;background:var(--gold-bg);color:var(--gold);border-radius:12px;padding:10px 14px;font-size:13.5px;text-align:center;max-width:92%;box-shadow:var(--shadow)}
+/* composer */
+.composer{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg2)}
+.composer .box{flex:1;background:var(--panel);border-radius:24px;box-shadow:var(--shadow);display:flex;align-items:center;padding:4px 6px 4px 12px;gap:4px;position:relative}
+/* v1.3.4: @-mention picker — type @ in the composer to address a fleet agent */
+.mention-list{position:absolute;bottom:calc(100% + 6px);inset-inline-start:0;inset-inline-end:0;background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);max-height:220px;overflow-y:auto;z-index:40}
+.mention-list .mi{padding:9px 12px;cursor:pointer;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.mention-list .mi.sel{background:var(--accent-soft)}
+.mention-list .mi .mid{color:var(--accent);font-weight:700;direction:ltr;unicode-bidi:plaintext}
+.mention-list .mi .mname{color:var(--muted)}
+.composer textarea{flex:1;border:0;outline:0;background:none;resize:none;max-height:120px;padding:8px 2px;line-height:1.45}
+.composer textarea::placeholder{color:var(--muted)}
+/* mic: tap-to-toggle voice notes, WhatsApp-style */
+.mic-btn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);touch-action:none;position:relative}
+.mic-btn svg{width:22px;height:22px}
+.mic-btn.recording{background:#d32f2f;animation:micpulse 1.1s ease-in-out infinite}
+@keyframes micpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.rec-timer{position:absolute;top:-22px;left:50%;transform:translateX(-50%);background:#d32f2f;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+/* v1.2.1: pause/resume while recording (WhatsApp-style) */
+.rec-pause-btn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#d32f2f;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);font-size:17px}
+/* v1.2.1: review bar after a recording — play preview, send, re-record, cancel */
+.rec-review{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg2);border-top:1px solid var(--border)}
+.rec-review .rr-btn{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--panel);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);font-size:16px}
+.rec-review .rr-btn.rr-send{background:var(--accent);color:#fff;font-size:19px}
+.rec-review .rr-btn.rr-cancel{color:#d32f2f}
+.rec-review .rr-seek{flex:1;accent-color:var(--accent);min-width:0}
+.rec-review .rr-time{font-size:12px;color:var(--muted);white-space:nowrap}
+/* v1.2.1: WhatsApp-style voice-note player — play/pause + seek + speed */
+.vn-player{display:flex;align-items:center;gap:8px;min-width:210px}
+.vn-player .vn-play{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+.vn-player .vn-seek{flex:1;accent-color:#25d366;min-width:0}
+.vn-player .vn-time{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.vn-player .vn-speed{flex:none;min-width:38px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.08);color:var(--text);font-size:12px;font-weight:700;cursor:pointer}
+.attach-btn{width:36px;height:36px;border-radius:50%;color:var(--muted);display:flex;align-items:center;justify-content:center;flex:none}
+.attach-btn:active{background:var(--panel2)}
+.attach-btn svg{width:22px;height:22px}
+.send-btn{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:var(--shadow);transition:transform .1s}
+.send-btn:active{transform:scale(.94)}
+.send-btn:disabled{opacity:.45}
+.send-btn svg{width:22px;height:22px;transform:scaleX(-1)}
+.upload-prog{flex:none;padding:0 14px 6px;background:var(--bg2);font-size:12.5px;color:var(--muted);display:none}
+.upload-prog .track{height:5px;border-radius:3px;background:var(--border);margin-top:4px;overflow:hidden}
+.upload-prog .fill{height:100%;background:var(--accent);width:0%}
+
+/* ============ Control ============ */
+#view-control{padding:14px 12px calc(14px + env(safe-area-inset-bottom));gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px}
+.card h2{font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h2 .pill{margin-inline-start:auto}
+.card .sub{font-size:13px;color:var(--muted);margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--accent-soft);color:var(--accent)}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.gold{background:var(--gold-bg);color:var(--gold)}
+.pill.grey{background:var(--panel2);color:var(--muted)}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.status-cell{background:var(--panel2);border-radius:var(--r-md);padding:10px 12px}
+.status-cell .k{font-size:12.5px;color:var(--muted)}
+.status-cell .v{font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px;margin-top:2px}
+.dot{width:9px;height:9px;border-radius:50%;background:#25d366;flex:none}
+.dot.off{background:#f15c6d}.dot.warn{background:#f0b429}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;text-align:end}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 16px;border-radius:24px;font-weight:700;font-size:14.5px;
+  background:var(--accent);color:#fff;box-shadow:var(--shadow);transition:transform .1s;
+}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:var(--panel2);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+.btn.danger{background:var(--red)}
+.btn.block{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:110px}
+
+/* ============ Settings ============ */
+.or-row{display:flex;gap:8px;align-items:stretch}
+.or-row input{flex:1;min-width:0;padding:12px;border:1px solid var(--border2);border-radius:12px;background:var(--panel);direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.or-row input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.or-row .btn{flex:none;padding:0 18px;font-weight:700}
+.or-actions{display:flex;gap:18px;margin-top:14px}
+.link-btn{color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.link-btn.danger{color:var(--red)}
+.model-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border)}
+.model-row:last-child{border-bottom:0}
+/* model search: client-side filter over the already-fetched catalog */
+#model-search{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font-size:14px;padding:10px 12px;margin:8px 0 2px;outline:0}
+#model-search:focus{border-color:var(--accent)}
+#model-count{font-size:12.5px;color:var(--muted);margin:2px 0 4px;min-height:15px}
+.model-row .mi{flex:1;min-width:0}
+.model-row .mn{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.model-row .ms{font-size:12.5px;color:var(--muted)}
+.mdesc{font-size:12px;opacity:.85;margin-top:3px;line-height:1.55;white-space:normal}
+.md{font-size:12px;opacity:.9;margin-top:2px;line-height:1.5;white-space:normal}
+.model-row .use{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.lock{color:var(--muted);font-size:12px;font-weight:700}
+.qr-box{text-align:center}
+.qr-box img{width:min(260px,72vw);height:auto;border-radius:12px;border:1px solid var(--border);background:#fff;padding:8px;margin:6px auto;display:block}
+.qr-box .hint{font-size:13px;color:var(--muted)}
+.logbox{background:#0b141a;color:#d1d7db;border-radius:var(--r-md);padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.6;max-height:220px;overflow:auto;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;scroll-behavior:smooth}
+.logtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.logtabs button{padding:6px 12px;border-radius:16px;background:var(--panel2);font-size:13px;font-weight:600}
+.logtabs button.on{background:var(--accent);color:#fff}
+.muted{color:var(--muted);font-size:13px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+
+/* ============ Bottom tabs ============ */
+.tabbar{
+  flex:none;display:flex;background:var(--panel);border-top:1px solid var(--border);
+  padding:4px 0 calc(6px + env(safe-area-inset-bottom));z-index:20;
+}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 2px;color:var(--muted);font-size:12px;font-weight:600;transition:color .2s ease,background .2s ease}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button.on{color:var(--accent)}
+.tabbar button .badge{min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+
+/* ============ Navigation drawer (menu) ============ */
+.drawer-back{position:absolute;inset:0;background:rgba(11,20,26,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:55}
+.drawer-back.show{opacity:1;pointer-events:auto}
+.drawer{position:absolute;top:0;bottom:0;right:0;width:min(320px,85%);background:var(--panel);box-shadow:var(--shadow-lg);z-index:60;transform:translateX(105%);transition:transform .25s ease;will-change:transform;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border)}
+.drawer-head .avatar{width:48px;height:48px;font-size:26px}
+.drawer-head h2{font-size:17px}
+.drawer-head p{font-size:13px;color:var(--muted)}
+.drawer-head .icon-btn{margin-inline-start:auto}
+.drawer-status{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.drawer-status .row{display:flex;align-items:center;gap:8px;font-size:14px}
+.drawer-status .row .k{color:var(--muted)}
+.drawer-status .row .v{margin-inline-start:auto;font-weight:600}
+.drawer-nav{padding:8px}
+.drawer-nav button{display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px;border-radius:12px;font-size:15px;font-weight:600;text-align:start;transition:background .2s ease,color .2s ease}
+.drawer-nav button svg{width:22px;height:22px;color:var(--muted);flex:none}
+.drawer-nav button.on{background:var(--accent-soft);color:var(--accent)}
+.drawer-nav button.on svg{color:var(--accent)}
+.drawer-nav button .chev{margin-inline-start:auto;color:var(--muted);font-weight:400}
+.drawer-foot{margin-top:auto;padding:14px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+
+/* ============ Sheet / gate / toast ============ */
+.sheet-back{position:absolute;inset:0;background:rgba(11,20,26,.45);display:none;z-index:40;align-items:flex-end;justify-content:center}
+.sheet-back.open{display:flex}
+.sheet{background:var(--panel);border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:78%;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);will-change:transform;animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheet header{padding:14px 16px 8px;display:flex;align-items:center}
+.sheet header h3{font-size:17px;flex:1}
+.sheet .sheet-body{overflow-y:auto;padding:4px 16px 20px;scroll-behavior:smooth}
+.gate{position:absolute;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:12px;text-align:center}
+.gate .logo{font-size:56px}
+.gate h2{font-size:20px}
+.gate p{color:var(--muted);font-size:14px;max-width:340px}
+.gate input{width:100%;max-width:340px;padding:12px 14px;border:1px solid var(--border2);border-radius:12px;background:var(--panel);direction:ltr;text-align:center}
+.toast{
+  position:absolute;bottom:86px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:#111b21;color:#fff;padding:10px 16px;border-radius:24px;font-size:14px;box-shadow:var(--shadow-lg);
+  opacity:0;pointer-events:none;transition:all .2s;z-index:70;max-width:88%;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{color:var(--muted);text-align:center;padding:28px 16px;font-size:14px}
+@media (min-width:600px){ .msg{max-width:70%} }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="appbar-row">
+      <button class="icon-btn" id="btn-menu" title="القائمة" aria-label="القائمة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="avatar" id="avatar">🦞</div>
+      <div class="appbar-titles">
+        <h1>muse_Hermes</h1> <span class="line-pill" id="line-pill">محلي</span>
+        <p id="presence"><span class="dot"></span><span id="presence-text">متصل بالسيرفر</span></p>
+      </div>
+      <button class="icon-btn" id="btn-model" title="تبديل النموذج" aria-label="تبديل النموذج">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.6-.9.9-1.4 2-1.4 3.4h-6c0-1.4-.5-2.5-1.4-3.4C6.2 13.2 5 11.4 5 9a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-image" title="اطلب صورة" aria-label="اطلب صورة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+      </button>
+    </div>
+    <div class="usage">
+      <div class="usage-top">
+        <span id="usage-text"><b>…</b></span>
+        <span class="reset" id="usage-reset"></span>
+      </div>
+      <div class="usage-track"><div class="usage-fill" id="usage-fill" style="width:0%"></div></div>
+      <div class="usage-note" id="usage-note"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= Chat ================= -->
+    <section class="view active" id="view-chat">
+      <div class="agent-bar">
+        <span class="agent-hint" id="agent-hint">الفريق شغال — اكتب وأي رسالة بتوصل للفريق</span>
+        <button class="btn ghost" id="btn-convs" title="قايمة المحادثات">المحادثات</button>
+        <button class="btn ghost" id="btn-clear-chat" title="مسح الدردشة الظاهرة نهائيًا من سجل التطبيق">مسح الدردشة</button>
+        <button class="btn ghost" id="btn-jump-top" title="أول رسالة">↑ أول رسالة</button>
+      </div>
+      <div class="conv-panel" id="conv-panel"></div>
+      <div id="messages"></div>
+      <button class="jump-btn" id="btn-jump-bottom" title="آخر رسالة" aria-label="آخر رسالة">↓</button>
+      <div class="agent-steps" id="agent-steps"><h3>الوكيل شغال…</h3><div id="agent-steps-list"></div><div class="agent-quota" id="agent-quota"></div><div class="confirm-row" id="agent-confirm" style="display:none"></div></div>
+      <div class="upload-prog" id="upload-prog"><span id="upload-label"></span><div class="track"><div class="fill" id="upload-fill"></div></div></div>
+      <!-- v1.2.1: review bar after a recording — preview, send, re-record, cancel -->
+      <div class="rec-review" id="rec-review" style="display:none">
+        <button class="rr-btn" id="btn-rr-play" title="تشغيل" aria-label="تشغيل">▶</button>
+        <input type="range" class="rr-seek" id="rr-seek" min="0" max="100" value="0" step="0.1" aria-label="التمرير">
+        <span class="rr-time" id="rr-time">0:00</span>
+        <button class="rr-btn rr-send" id="btn-rr-send" title="إرسال" aria-label="إرسال">✓</button>
+        <button class="rr-btn" id="btn-rr-redo" title="إعادة التسجيل" aria-label="إعادة التسجيل">↻</button>
+        <button class="rr-btn rr-cancel" id="btn-rr-cancel" title="إلغاء" aria-label="إلغاء">✕</button>
+        <audio id="rr-audio" preload="metadata" style="display:none"></audio>
+      </div>
+      <div class="reply-bar" id="reply-bar"><span class="rq" id="reply-quote"></span><button id="btn-reply-cancel" title="إلغاء الرد" aria-label="إلغاء الرد">✕</button></div>
+      <div class="composer">
+        <div class="box">
+          <div class="mention-list" id="mention-list" style="display:none"></div>
+          <textarea id="input" rows="1" placeholder="اكتب رسالة…"></textarea>
+          <button class="attach-btn" id="btn-attach" title="إرفاق" aria-label="إرفاق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+        </div>
+        <button class="rec-pause-btn" id="btn-rec-pause" style="display:none" title="إيقاف مؤقت" aria-label="إيقاف مؤقت / استئناف">⏸</button>
+        <button class="mic-btn" id="btn-mic" title="اضغط للتسجيل — واضغط مرة ثانية للإيقاف" aria-label="تسجيل رسالة صوتية — اضغط للبدء واضغط مرة ثانية للإيقاف">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+          <span class="rec-timer" id="rec-timer" style="display:none">0:00</span>
+        </button>
+        <button class="send-btn" id="btn-send" title="إرسال" aria-label="إرسال">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.5 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87l.01 6.53z"/></svg>
+        </button>
+        <input type="file" id="file-input" hidden>
+      </div>
+    </section>
+
+    <!-- ================= Server ================= -->
+    <section class="view" id="view-control">
+      <div class="card">
+        <h2>حالة السيرفر <span class="pill" id="srv-pill">…</span></h2>
+        <div class="sub">سيرفر داخلي على جهازك — البوابة والوسيط والقنوات والعمليات، بيانات حية</div>
+        <div class="status-grid">
+          <div class="status-cell"><div class="k">البوابة</div><div class="v"><span class="dot" id="dot-gw"></span><span id="txt-gw">…</span></div></div>
+          <div class="status-cell"><div class="k">الوسيط (Proxy)</div><div class="v"><span class="dot" id="dot-px"></span><span id="txt-px">…</span></div></div>
+          <div class="status-cell"><div class="k">تيليجرام</div><div class="v"><span class="dot" id="dot-tg"></span><span id="txt-tg">…</span></div></div>
+          <div class="status-cell"><div class="k">واتساب مباشر</div><div class="v"><span class="dot" id="dot-wa"></span><span id="txt-wa">…</span></div></div>
+        </div>
+        <div class="mt12" id="srv-kv"></div>
+      </div>
+
+      <div class="card">
+        <h2>التوكن والموديلات</h2>
+        <div class="sub">كل موديلات OpenRouter — المجانية أولاً (الأقل استخداماً أولاً)، والمدفوعة بتستهلك من رصيدك لما تشتغل؛ التبديل التلقائي بيجرّب المدفوعة بس لو المجانية خلصت</div>
+        <div id="account-box" class="mt12"></div>
+        <div id="model-summary" class="muted"></div>
+        <div class="btn-row mt12">
+          <button class="btn" id="btn-autoswitch">⚡ تفعيل التبديل التلقائي</button>
+          <button class="btn ghost" id="btn-models">كل الموديلات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>صحة السيرفر والتشغيل التلقائي</h2>
+        <div class="sub">التطبيق بيتأكد أن السيرفر شغال مع كل فتحة — وهنا بتشوف الفحص وبتتحكم فيه</div>
+        <div class="status-grid">
+          <div class="status-cell"><div class="k">البوابة</div><div class="v"><span class="dot" id="dot-h-gw"></span><span id="txt-h-gw">…</span></div></div>
+          <div class="status-cell"><div class="k">الوسيط (Proxy)</div><div class="v"><span class="dot" id="dot-h-px"></span><span id="txt-h-px">…</span></div></div>
+          <div class="status-cell"><div class="k">الجسر</div><div class="v"><span class="dot" id="dot-h-br"></span><span id="txt-h-br">…</span></div></div>
+          <div class="status-cell"><div class="k">النفق</div><div class="v"><span class="dot" id="dot-h-tn"></span><span id="txt-h-tn">…</span></div></div>
+        </div>
+        <div class="muted mt8" id="health-last">آخر فحص: —</div>
+        <div class="btn-row mt12">
+          <button class="btn" id="btn-health-check">🔍 فحص دلوقتي</button>
+        </div>
+        <div class="muted mt8">التشغيل التلقائي شغال: المراقبون يعيدون تشغيل البوابة والوسيط والجسر والنفق تلقائيًا عند توقفهم. أزرار التشغيل / الإيقاف / إعادة التشغيل في شاشة السيرفر تحت تتحكم في السيرفر كله.</div>
+      </div>
+
+      <div class="card">
+        <h2>مفتاح السيرفر</h2>
+        <div class="sub">المفتاح اللي التطبيق بيستخدمه للاتصال بالسيرفر — محفوظ على السيرفر وبيشتغل تلقائيًا. عرضه محمي بكلمة سر انت اللي بتحددها، وبيتخفي لوحده بعد دقيقة.</div>
+        <div class="mt12"><span id="srv-key-status" class="pill grey">…</span></div>
+        <div id="key-set-wrap" class="mt12" style="display:none">
+          <div class="sub">عيّن كلمة سر لعرض المفتاح (8 أحرف على الأقل):</div>
+          <div class="or-row mt12">
+            <input id="key-pw-new" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="new-password">
+            <button class="btn" id="btn-key-set">تعيين</button>
+          </div>
+        </div>
+        <div id="key-change-wrap" class="mt12" style="display:none">
+          <div class="sub">تغيير كلمة السر (لازم كلمة السر القديمة):</div>
+          <div class="or-row mt12">
+            <input id="key-pw-old" type="password" dir="ltr" placeholder="القديمة" autocomplete="current-password">
+            <button class="btn" id="btn-key-change">تغيير</button>
+          </div>
+          <div class="or-row mt12">
+            <input id="key-pw-new2" type="password" dir="ltr" placeholder="الجديدة (8 أحرف على الأقل)" autocomplete="new-password">
+          </div>
+        </div>
+        <div id="key-reveal-wrap" class="mt12" style="display:none">
+          <div class="or-row mt12">
+            <input id="key-pw" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="current-password">
+            <button class="btn" id="btn-key-show">عرض المفتاح</button>
+          </div>
+        </div>
+        <div id="key-value-wrap" class="mt12" style="display:none">
+          <div class="logbox" id="key-value" dir="ltr"></div>
+          <div class="btn-row mt12">
+            <button class="btn" id="btn-key-copy">📋 نسخ</button>
+            <button class="btn ghost" id="btn-key-hide">إخفاء</button>
+          </div>
+          <div class="sub mt12">هيتخفي لوحده بعد 60 ثانية، أو لما تسيب الشاشة دي.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>بيانات الدخول</h2>
+        <div class="sub">عنوان السيرفر والمفتاح وكلمة سر سطح المكتب — بتظهر بس بعد ما تكتب كلمة السر اللي عيّنتها في بطاقة «مفتاح السيرفر» فوق، وبتتخفي لوحدها بعد دقيقة. من غير كلمة السر مفيش أي حاجة بتظهر هنا.</div>
+        <div id="login-pw-wrap" class="mt12">
+          <div class="or-row mt12">
+            <input id="login-pw" type="password" dir="ltr" placeholder="كلمة السر" autocomplete="current-password">
+            <button class="btn" id="btn-login-show">عرض بيانات الدخول</button>
+          </div>
+        </div>
+        <div id="login-value-wrap" class="mt12" style="display:none">
+          <div class="kv"><span class="k">عنوان السيرفر</span><span class="v" id="login-url" dir="ltr"></span></div>
+          <div class="kv"><span class="k">مفتاح السيرفر</span><span class="v" id="login-token" dir="ltr"></span></div>
+          <div class="kv"><span class="k">كلمة سر سطح المكتب (VNC)</span><span class="v" id="login-vnc" dir="ltr"></span></div>
+          <div class="btn-row mt12">
+            <button class="btn" id="btn-login-copy">📋 نسخ الكل</button>
+            <button class="btn ghost" id="btn-login-hide">إخفاء</button>
+          </div>
+          <div class="sub mt12">هتتخفي لوحدها بعد 60 ثانية، أو لما تسيب الشاشة دي.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>شاشة السيرفر</h2>
+        <div class="sub">الجهاز اللي شغال عليه السيرفر — استهلاكه والعمليات والسجلات، بيانات حية بتتحدث كل 10 ثواني وانت فاتح الشاشة دي</div>
+        <div class="status-grid">
+          <div class="status-cell"><div class="k">المعالج (CPU)</div><div class="v" id="vm-cpu">…</div></div>
+          <div class="status-cell"><div class="k">الذاكرة (RAM)</div><div class="v" id="vm-mem">…</div></div>
+          <div class="status-cell"><div class="k">القرص</div><div class="v" id="vm-disk">…</div></div>
+          <div class="status-cell"><div class="k">شغال من</div><div class="v" id="vm-uptime">…</div></div>
+        </div>
+        <div class="mt12" id="vm-procs"></div>
+        <div class="muted mt8" id="vm-pointer">العنوان: —</div>
+        <div class="muted mt8" id="vm-or">OpenRouter: —</div>
+        <div class="sub mt12">التحكم اليدوي — دوس على زر وهيتنفذ على السيرفر الحقيقي:</div>
+        <div class="mt12">
+          <div class="kv"><span class="k">السيرفر كله</span><span class="v">
+            <button class="btn ghost" id="btn-restart">↻ إعادة تشغيل</button>
+            <button class="btn danger" id="btn-stop">⏻ إيقاف</button>
+            <button class="btn" id="btn-start">▶ تشغيل</button>
+          </span></div>
+          <div class="muted mt8" id="srv-result"></div>
+          <div class="kv"><span class="k">البوابة</span><span class="v">
+            <button class="btn ghost" id="btn-vm-restart-gw">↻ إعادة تشغيل</button>
+            <button class="btn danger" id="btn-vm-stop-gw">⏻ إيقاف</button>
+            <button class="btn" id="btn-vm-start-gw">▶ تشغيل</button>
+          </span></div>
+          <div class="kv"><span class="k">الوسيط (Proxy)</span><span class="v">
+            <button class="btn ghost" id="btn-vm-restart-px">↻ إعادة تشغيل</button>
+            <button class="btn danger" id="btn-vm-stop-px">⏻ إيقاف</button>
+            <button class="btn" id="btn-vm-start-px">▶ تشغيل</button>
+          </span></div>
+          <div class="kv"><span class="k">الجسر</span><span class="v">
+            <button class="btn ghost" id="btn-vm-restart-br">↻ إعادة تشغيل</button>
+          </span></div>
+          <div class="kv"><span class="k">النفق</span><span class="v">
+            <button class="btn ghost" id="btn-vm-restart-tn">↻ إعادة تشغيل</button>
+          </span></div>
+        </div>
+        <div class="sub mt12">الجسر والنفق ليهم إعادة تشغيل بس — إيقافهم بيقطع اتصال التطبيق نفسه، ومفيش طريقة ترجعهم من التطبيق.</div>
+        <div class="sub mt12">الطرفية (Terminal) — أوامر مباشرة على السيرفر من كيبورد الموبايل:</div>
+        <div class="logbox mt12" id="term-out">…</div>
+        <div class="or-row mt12">
+          <span class="muted" id="term-cwd" dir="ltr" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%">~/workspace</span>
+          <input id="term-input" type="text" dir="ltr" placeholder="ls" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="btn-term-run">▶ تشغيل</button>
+        </div>
+        <div class="sub mt12">مثال: <code>ls</code> ، <code>ps aux | head</code> ، <code>df -h</code> — قيم المفاتيح والرموز بتتغطى تلقائيًا في الناتج. المجلد الحالي بيتحفظ بين الأوامر (<code>cd</code> بيغيّره)، وأسهم ↑ ↓ بتجيب الأوامر اللي فاتت.</div>
+        <div class="sub mt12">أوامر السيرفر من التيرمينال: <code>claw status</code> للحالة، <code>claw restart-gateway</code> / <code>claw restart-proxy</code> / <code>claw restart-bridge</code> / <code>claw restart-tunnel</code> / <code>claw restart-desktop</code> لإعادة التشغيل، <code>claw stop</code> / <code>claw start</code> للإيقاف والتشغيل، <code>claw logs gateway</code> للسجلات، <code>claw help</code> لكل الأوامر.</div>
+        <div class="sub mt12">سطح المكتب — تحكم كامل بالماوس والكيبورد من موبايلك، جنب التيرمينال:</div>
+        <div class="mt12" id="desktop-status"><span class="pill grey">…</span></div>
+        <div class="mt12" id="desktop-wrap" style="display:none">
+          <iframe id="desktop-frame" title="سطح المكتب" style="width:100%;height:480px;border:0;border-radius:12px;background:#000"></iframe>
+          <div class="btn-row mt12">
+            <button class="btn" id="btn-desktop-full">⛶ ملء الشاشة</button>
+            <button class="btn ghost" id="btn-desktop-restart">↻ إعادة تشغيل سطح المكتب</button>
+          </div>
+          <div class="sub mt12">سجّل دخولك لسطح المكتب بكلمة سر VNC من بطاقة «بيانات الدخول» فوق. المس = حركة الماوس، ضغطة = كليك، ضغطة مطوّلة = كليك يمين، وزر الكيبورد في شريط سطح المكتب بيفتح لوحة المفاتيح.</div>
+        </div>
+        <div class="sub mt12" id="desktop-hint" style="display:none">سطح المكتب واقف — دوس «إعادة تشغيل سطح المكتب».</div>
+        <div class="sub mt12">أحدث السجلات (من غير أي أسرار):</div>
+        <div class="logbox mt12" id="vm-logs">…</div>
+        <div class="btn-row mt12">
+          <button class="btn" id="btn-vm-refresh">↻ تحديث دلوقتي</button>
+        </div>
+        <div class="muted mt8" id="vm-last">آخر تحديث: —</div>
+      </div>
+
+      <div class="card">
+        <h2>التحكم في OpenClaw</h2>
+        <div class="sub">كل ما يخص OpenClaw — القنوات والإعدادات، بيانات حية من السيرفر نفسه</div>
+        <div class="sub mt12">القنوات:</div>
+        <div class="mt12" id="oc-channels"></div>
+        <div class="sub mt12">حالة الإعدادات (قراءة بس — من غير أي مفاتيح أو أسرار):</div>
+        <div class="mt12" id="oc-config"></div>
+        <div class="sub mt12">التحكم — من هنا مباشرة، من غير ما تطلع من التطبيق:</div>
+        <div class="mt12" id="oc-controls">
+          <div class="kv"><span class="k">البوابة</span><span class="v">
+            <button class="btn ghost" id="btn-oc-restart-gw">↻ إعادة تشغيل</button>
+            <button class="btn danger" id="btn-oc-stop-gw">⏻ إيقاف</button>
+            <button class="btn" id="btn-oc-start-gw">▶ تشغيل</button>
+          </span></div>
+          <div class="kv"><span class="k">الوسيط (Proxy)</span><span class="v">
+            <button class="btn ghost" id="btn-oc-restart-px">↻ إعادة تشغيل</button>
+            <button class="btn danger" id="btn-oc-stop-px">⏻ إيقاف</button>
+            <button class="btn" id="btn-oc-start-px">▶ تشغيل</button>
+          </span></div>
+          <div class="kv"><span class="k">الجسر والنفق</span><span class="v">
+            <button class="btn ghost" id="btn-oc-restart-br">↻ الجسر</button>
+            <button class="btn ghost" id="btn-oc-restart-tn">↻ النفق</button>
+          </span></div>
+          <div class="kv"><span class="k">الموديل</span><span class="v">
+            <button class="btn ghost" id="btn-oc-models">🔍 كل الموديلات</button>
+            <button class="btn ghost" id="btn-oc-autoswitch">⚡ تفعيل التبديل التلقائي</button>
+          </span></div>
+          <div class="kv"><span class="k">الصحة والسجلات</span><span class="v">
+            <button class="btn ghost" id="btn-oc-health">🔍 فحص دلوقتي</button>
+            <button class="btn ghost" id="btn-oc-logs">📋 سجلات السيرفر</button>
+          </span></div>
+        </div>
+        <div class="muted mt8">السجلات الكاملة والربط والقنوات موجودة في شاشة السيرفر فوق (التيرمينال فيه أوامر <code>claw</code> للتحكم الكامل). الجسر والنفق ليهم إعادة تشغيل بس — إيقافهم بيقطع اتصال التطبيق نفسه.</div>
+      </div>
+
+      <div class="card qr-box">
+        <h2 style="text-align:start">ربط واتساب</h2>
+        <div class="sub" style="text-align:start">امسح الكود بكاميرا واتساب من موبايلك (الأجهزة المرتبطة ← ربط جهاز) — الكود بيتجدد كل ٢٠ ثانية</div>
+        <div id="qr-state" class="pill grey">…</div>
+        <img id="qr-img" alt="رمز QR لربط واتساب" style="display:none">
+        <div class="hint" id="qr-hint"></div>
+        <button class="btn mt12" id="btn-qr">📷 كود QR جديد</button>
+      </div>
+
+      <div class="card">
+        <h2>سجلات السيرفر</h2>
+        <div class="sub">آخر ٥٠ سطر — من غير أي أسرار</div>
+        <div class="logtabs" id="log-tabs"></div>
+        <div class="logbox" id="log-box">…</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="card">
+        <h2>مفتاح OpenRouter API</h2>
+        <div class="sub">المفتاح اللي بتدخله هنا هو اللي المحادثة هتستخدمه — حصتك وحسابك انت. بيظهر عادي في الحقل ده على موبايلك بس، وبيتحفظ نسخة منه على الهاتف. على السيرفر بيتخزن من غير إمكانية قراءته مرة تانية، ومش بيظهر في أي سجل أو تقرير.</div>
+        <div class="or-row mt12">
+          <input id="or-key-input" type="text" dir="ltr" placeholder="sk-or-v1-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="btn-or-apply">تطبيق المفتاح</button>
+        </div>
+        <div class="mt12"><span id="or-key-status" class="pill grey">…</span></div>
+        <div class="or-actions">
+          <button class="link-btn" id="btn-or-clear-local">مسح من الهاتف</button>
+          <button class="link-btn danger" id="btn-or-remove">إزالة المفتاح من السيرفر</button>
+        </div>
+        <div class="sub mt12">لو غيّرت المفتاح اكتبه هنا واضغط «تطبيق» — آخر مفتاح بتطبقه هو اللي بيشتغل. ولو شلت المفتاح بترجع المحادثة للمفتاح الحالي.</div>
+      </div>
+      <div class="card">
+        <h2>عن التطبيق</h2>
+        <div class="sub">muse_Hermes — مساعدك الشخصي على سيرفرك الخاص. المحادثة والتحكم والمفتاح كلهم بيشتغلوا من هنا، من غير أي اشتراك أو تكلفة.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button id="tab-chat" class="on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      المحادثة
+    </button>
+    
+    <button id="tab-control">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+      السيرفر
+    </button>
+    <button id="tab-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      الإعدادات
+    </button>
+  </nav>
+
+  <div class="drawer-back" id="drawer-back"></div>
+  <aside class="drawer" id="drawer" aria-label="القائمة">
+    <div class="drawer-head">
+      <div class="avatar">🦞</div>
+      <div><h2>muse_Hermes</h2><p>سيرفر Hermes المحلي</p></div>
+      <button class="icon-btn" id="drawer-close" aria-label="إغلاق القائمة">✕</button>
+    </div>
+    <div class="drawer-status">
+      <div class="row"><span class="dot" id="m-dot-gw"></span><span class="k">البوابة</span><span class="v" id="m-txt-gw">…</span></div>
+      <div class="row"><span class="dot" id="m-dot-px"></span><span class="k">الوسيط</span><span class="v" id="m-txt-px">…</span></div>
+      <div class="row"><span class="k">القرص</span><span class="v" id="m-disk">…</span></div>
+    </div>
+    <div class="line-switch" role="group" aria-label="خط الشات">
+      <button id="btn-line-local" type="button">الشات المحلي<small>موديلات Hermes على السيرفر</small></button>
+      <button id="btn-line-or" type="button">شات OpenRouter<small>كل موديلات openrouter.ai</small></button>
+    </div>
+    <nav class="drawer-nav">
+      <button data-view="view-chat" data-tab="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        المحادثة <span class="chev">‹</span>
+      </button>
+      <button data-view="view-control" data-tab="control">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        السيرفر <span class="chev">‹</span>
+      </button>
+      <button data-view="view-settings" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        الإعدادات <span class="chev">‹</span>
+      </button>
+    </nav>
+    <div class="drawer-foot">الإصدار 1.0.0 • التحكم هنا داخلي فقط — لا يظهر للعلن</div>
+  </aside>
+
+  <div class="sheet-back" id="sheet-back">
+    <div class="sheet">
+      <header><h3 id="sheet-title">الموديلات</h3><button class="icon-btn" id="sheet-close" style="color:var(--muted)" aria-label="إغلاق">✕</button></header>
+      <div class="sheet-body" id="sheet-body"></div>
+    </div>
+  </div>
+
+  <div class="gate" id="gate" style="display:none">
+    <div class="logo">🦞</div>
+    <h2>muse_Hermes</h2>
+    <p>الصق رمز الوصول الخاص بالتطبيق مرة واحدة — يتحفظ على جهازك بس.</p>
+    <input id="gate-token" type="password" placeholder="رمز الوصول" autocomplete="off">
+    <button class="btn" id="gate-save">دخول</button>
+  </div>
+
+  <!-- v1.3.4: server-unavailable screen with retry (shown when the bridge
+       cannot be reached at boot or a send fails with a server/network error;
+       hidden again on the next successful load) -->
+  <div class="gate" id="srv-down" style="display:none">
+    <div class="logo">📡</div>
+    <h2>السيرفر مش متاح دلوقتي</h2>
+    <p>تعذّر الوصول للسيرفر — ممكن يكون بيعيد التشغيل أو النفق واقع. دوس «حاول تاني» للفحص من جديد.</p>
+    <button class="btn" id="srv-retry">حاول تاني</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+"use strict";
+/* muse_Hermes app — same-origin UI, Bearer token in localStorage.
+   The Android APK also injects the token as a request header, so the gate
+   never appears there. */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtBytes = (n) => {
+  if (n == null) return "";
+  const u = ["بايت","ك.ب","م.ب","ج.ب"]; let i = 0, v = +n;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toFixed(v >= 100 || i === 0 ? 0 : 1) + " " + u[i];
+};
+const fmtTime = (iso) => {
+  try { const d = new Date(iso); return d.toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"}); }
+  catch (e) { return ""; }
+};
+const fmtDay = (iso) => {
+  try { const d = new Date(iso); return d.toLocaleDateString("ar-EG", {weekday:"long", day:"numeric", month:"long"}); }
+  catch (e) { return ""; }
+};
+
+let token = localStorage.getItem("claw_token") || "";
+let usage = null, statusData = null, models = [], counts = {};
+/* ---------- two chat lines (Hermes) ---------- */
+/* The two lines are COMPLETELY separate: different histories, different
+   model pickers, different endpoints. The local line never touches
+   OpenRouter; the OpenRouter line never touches the local models. */
+let currentLine = localStorage.getItem("musehermes-line") || "local";
+let orModel = localStorage.getItem("musehermes-or-model") || "";
+let localModels = [], currentLocalModel = null;
+function lineLabel() { return currentLine === "local" ? "محلي" : "OpenRouter"; }
+function markLineUI() {
+  const pill = $("#line-pill"); if (pill) pill.textContent = lineLabel();
+  const bl = $("#btn-line-local"), bo = $("#btn-line-or");
+  if (bl) bl.classList.toggle("on", currentLine === "local");
+  if (bo) bo.classList.toggle("on", currentLine === "openrouter");
+  const hint = $("#agent-hint");
+  if (hint) hint.textContent = currentLine === "local"
+    ? "الفريق شغال — اكتب وأي رسالة بتوصل للفريق"
+    : "شات مباشر مع موديل OpenRouter — بدون فريق الوكلاء";
+}
+function setLine(line) {
+  if (line !== "local" && line !== "openrouter") return;
+  currentLine = line;
+  try { localStorage.setItem("musehermes-line", line); } catch (e) {}
+  markLineUI();
+  closeDrawer();
+  switchTab("chat");
+  renderUsage();
+  loadMessages();
+}
+async function loadLocalModels() {
+  try {
+    const d = await api("/api/local-models");
+    localModels = d.models || []; currentLocalModel = (d.models || []).find((m) => m.id === d.current) || null;
+  } catch (e) { /* silent; retry next open */ }
+}
+async function openLocalModels() {
+  await loadLocalModels();
+  const cur = currentLocalModel ? currentLocalModel.id : "";
+  const rows = (localModels || []).map((m) => {
+    const isCur = m.id === cur;
+    return `<div class="model-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)">
+      <div><b>${esc(m.name)}</b><div class="muted">${esc(m.size || "")} • ${esc(m.speed || "")} • سياق ${esc(String(m.ctx || ""))}</div></div>
+      <button class="btn${isCur ? "" : " ghost"}" data-local-model="${esc(m.id)}" ${isCur ? "disabled" : ""}>${isCur ? "الحالي ✓" : "استخدمه دلوقتي"}</button>
+    </div>`;
+  }).join("");
+  openSheet("الموديلات المحلية — Hermes", `<div class="muted" style="margin-bottom:6px">كل الموديلات المحلية على السيرفر — التبديل بيعيد تشغيل llama-server بالموديل اللي تختاره، والخط المحلي عمره ما بيلمس OpenRouter.</div>` + rows);
+  document.querySelectorAll("[data-local-model]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const id = b.getAttribute("data-local-model");
+      b.disabled = true; b.textContent = "بيبدّل…";
+      try {
+        const d = await api("/api/local-model", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ model: id }) });
+        if (d && d.ok) { toast("اتبدّل للموديل المحلي ✅"); await loadLocalModels(); renderUsage(); openLocalModels(); }
+        else toast("تعذّر التبديل — الموديل لسه بيتحمّل؟");
+      } catch (e) { toast("تعذّر التبديل — جرّب تاني"); }
+    });
+  });
+}
+function openModelPicker() {
+  if (currentLine === "local") { openLocalModels(); return; }
+  loadUsage().then(openModels);
+}
+let currentPrimary = null, currentFallbacks = [];
+let toastTimer = null;
+/* Freshness cache for the control screen: loadStatus/loadUsage/loadVm and
+   loadOpenClaw used to fetch the same endpoints twice per cycle. */
+let lastStatusAt = 0, lastUsageAt = 0, lastVmAt = 0, lastVmData = null;
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function showGate() { $("#gate").style.display = "flex"; }
+function hideGate() { $("#gate").style.display = "none"; }
+/* v1.3.4: server-unavailable screen (see #srv-down) */
+function showSrvDown() { const d = $("#srv-down"); if (d) d.style.display = "flex"; }
+function hideSrvDown() { const d = $("#srv-down"); if (d) d.style.display = "none"; }
+
+async function api(path, opts = {}) {
+  // The tunnel (serveo free tier) intermittently drops a request — empty
+  // response or HTTP 502 — for a few seconds while the link itself stays
+  // up; the dropped request never reaches the bridge (verified in the
+  // bridge log), so retrying it cannot duplicate a server-side action.
+  // 401 is terminal (bad token) and other 4xx errors are not retried.
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // A request that stalls (slow fallback tunnel) must never hang the UI
+    // forever: fetch has no timeout of its own, so a stuck poll would pile
+    // up behind the next interval ticks. 12 s by default, then abort and
+    // retry; a call may pass opts.timeout (ms) for a longer budget.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), opts.timeout || 12000);
+    try {
+      const res = await fetch(path, {
+        ...opts,
+        signal: ctrl.signal,
+        headers: { "Authorization": "Bearer " + token, ...(opts.headers || {}) },
+      });
+      if (res.status === 401) { showGate(); throw new Error("unauthorized"); }
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return data;
+      if ([502, 503, 504].includes(res.status) && attempt < 2) {
+        await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      throw new Error(data.error || ("HTTP " + res.status));
+    } catch (e) {
+      if (e.message === "unauthorized") throw e;
+      // A team chat call that timed out must not re-run the whole team
+      // turn: the caller asked for no retry on timeout.
+      if (e.name === "AbortError" && opts.noRetryOnTimeout) throw e;
+      lastErr = e;
+      if (attempt < 2) {
+        await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      throw lastErr;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastErr;
+}
+
+/* ---------- messages ---------- */
+function linkify(text) {
+  const parts = esc(text).split(/(https?:\/\/[^\s<]+)/g);
+  return parts.map((p) => /^https?:\/\//.test(p)
+    ? `<a href="${p}" target="_blank" rel="noopener">${p}</a>` : p).join("");
+}
+function fileHtml(f) {
+  const url = f.url;
+  // A voice note (recorded mic message or the agent's voice reply) renders
+  // as a WhatsApp-style audio bubble — play/pause + seek + speed, no file
+  // chip, no download link. The player is wired by bindVoicePlayers().
+  if (f.voice_note) return `<div class="vn-player"><button class="vn-play" aria-label="تشغيل">▶</button><input type="range" class="vn-seek" min="0" max="100" value="0" step="0.1" aria-label="التمرير"><span class="vn-time">0:00</span><button class="vn-speed" aria-label="سرعة التشغيل">1x</button><audio preload="metadata" src="${esc(url)}" style="display:none"></audio></div>`;
+  const name = esc(f.name || "ملف");
+  const size = fmtBytes(f.size);
+  const mime = (f.mime || "").toLowerCase();
+  let media = "";
+  if (mime.startsWith("image/")) media = `<img class="att" src="${esc(url)}" alt="${name}" loading="lazy">`;
+  else if (mime.startsWith("video/")) media = `<video class="att" src="${esc(url)}" controls preload="metadata"></video>`;
+  else if (mime.startsWith("audio/")) media = `<audio class="att" src="${esc(url)}" controls preload="metadata"></audio>`;
+  return `${media}<div class="file-chip"><div class="fic">📄</div><div><div class="fname">${name}</div><div class="fsize">${size}</div></div><a class="dl" href="${esc(url)}?download=1" download>تنزيل</a></div>`;
+}
+/* v1.2.1: WhatsApp-style voice-note player. One audio at a time:
+   starting one pauses every other voice note. Seek scrubs, speed cycles
+   1x → 1.5x → 2x → 1x. Called for every new message node; the
+   incremental renderer leaves untouched nodes alone, so playback state
+   survives the 10 s poll. */
+const VN_SPEEDS = [1, 1.5, 2];
+function bindVoicePlayers(root) {
+  const players = (root || document).querySelectorAll(".vn-player:not([data-bound])");
+  players.forEach((pl) => {
+    pl.dataset.bound = "1";
+    const audio = pl.querySelector("audio");
+    const playBtn = pl.querySelector(".vn-play");
+    const seek = pl.querySelector(".vn-seek");
+    const timeEl = pl.querySelector(".vn-time");
+    const speedBtn = pl.querySelector(".vn-speed");
+    if (!audio || !playBtn || !seek || !timeEl || !speedBtn) return;
+    let seeking = false;
+    let speedIdx = 0;
+    // v1.2.2: cache the last finite duration — Chrome may report NaN,
+    // Infinity or 0 for an MP3's duration at first (or flicker back to
+    // it); once a real duration is known the total never goes back to
+    // a bogus 0:00.
+    let knownDur = 0;
+    const fmt = () => {
+      const d = audio.duration;
+      if (isFinite(d) && d > 0) knownDur = d;
+      const cur = recTimerText(audio.currentTime || 0);
+      timeEl.textContent = (knownDur > 0) ? cur + " / " + recTimerText(knownDur) : cur;
+    };
+    audio.addEventListener("loadedmetadata", fmt);
+    audio.addEventListener("durationchange", fmt);
+    audio.addEventListener("loadeddata", fmt);
+    audio.addEventListener("canplay", fmt);
+    audio.addEventListener("timeupdate", () => {
+      if (!seeking && knownDur > 0) {
+        seek.value = String((audio.currentTime / knownDur) * 100);
+      }
+      fmt();
+    });
+    audio.addEventListener("ended", () => { playBtn.textContent = "▶"; seek.value = "0"; fmt(); });
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        document.querySelectorAll(".vn-player audio").forEach((a) => { if (a !== audio && !a.paused) a.pause(); });
+        document.querySelectorAll(".vn-player .vn-play").forEach((b) => { if (b !== playBtn) b.textContent = "▶"; });
+        audio.play().catch(() => {});
+        playBtn.textContent = "⏸";
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+      }
+    });
+    seek.addEventListener("pointerdown", () => { seeking = true; });
+    seek.addEventListener("pointerup", () => { seeking = false; });
+    seek.addEventListener("input", () => {
+      if (knownDur > 0) {
+        audio.currentTime = (parseFloat(seek.value) / 100) * knownDur;
+        fmt();
+      }
+    });
+    speedBtn.addEventListener("click", () => {
+      speedIdx = (speedIdx + 1) % VN_SPEEDS.length;
+      audio.playbackRate = VN_SPEEDS[speedIdx];
+      speedBtn.textContent = VN_SPEEDS[speedIdx] + "x";
+    });
+    fmt();
+  });
+}
+/* ---------- messages: incremental render (no full rebuild) ---------- */
+/* The 10 s poll used to destroy + rebuild the WHOLE list on every tick:
+   every message re-created, images re-decoded, the pop animation replayed
+   on all of them, and the smooth-scroll restarted while the user scrolled
+   — the main source of chat lag, flicker and dropped frames. Now:
+   unchanged lists skip the DOM entirely; new messages are appended only
+   (pop animation on the new ones only); the DOM keeps the last MAX_MSGS
+   nodes. A full rebuild happens only when the list changes in the middle
+   (edit/delete) or shrinks, or on first load. */
+const MAX_MSGS = 100;
+let renderedIds = [];   // message keys in DOM order
+let renderedLastDay = "";
+// Chat clear (2026-12-02 display-only, 2026-12-03 server delete): deletes
+// messages up to this server timestamp from the server's messages.json
+// (POST /api/messages/clear) so a cleared chat never comes back on reopen.
+// It never touches the gateway session, MEMORY.md, transcripts, or any
+// database — the team still answers from full memory after a clear. The
+// localStorage marker is kept as a fallback if the server call fails.
+let clearedBeforeTs = "";
+try { clearedBeforeTs = localStorage.getItem("musehermes-cleared-before-ts") || ""; } catch (e) {}
+// Per-message delete (2026-12-02 display-only, 2026-12-03 server delete):
+// removes the message from the server's messages.json (POST
+// /api/messages/delete) so it never comes back on reopen. Same rule as
+// clear-all — never the gateway memory. Keys persist in localStorage as
+// a fallback if the server call fails.
+let hiddenMsgKeys = new Set();
+try { hiddenMsgKeys = new Set(JSON.parse(localStorage.getItem("musehermes-hidden-msgs") || "[]")); } catch (e) { hiddenMsgKeys = new Set(); }
+// Conversations (2026-12-02): organisation of the single server message
+// store. A conversation is a time segment of the shown list; creating or
+// renaming one never touches the server. Deleting one (2026-12-03) also
+// deletes its messages from the server's messages.json (POST
+// /api/messages/clear with the segment range) so they never come back on
+// reopen. It never touches the gateway session, MEMORY.md, transcripts,
+// or any database — the team still answers from full memory about any
+// deleted conversation's topics. Conversation state lives in localStorage.
+const CONVS_KEY = "musehermes-convs";
+const CONVS_HIDDEN_KEY = "musehermes-hidden-convs";
+let convs = [];
+let hiddenConvIds = new Set();
+let selectedConvId = null;
+try { convs = JSON.parse(localStorage.getItem(CONVS_KEY) || "[]"); } catch (e) { convs = []; }
+try { hiddenConvIds = new Set(JSON.parse(localStorage.getItem(CONVS_HIDDEN_KEY) || "[]")); } catch (e) { hiddenConvIds = new Set(); }
+if (!Array.isArray(convs) || !convs.length) convs = [{ id: "c0", title: "المحادثة", fromTs: "", toTs: null }];
+function saveConvs() { try { localStorage.setItem(CONVS_KEY, JSON.stringify(convs)); localStorage.setItem(CONVS_HIDDEN_KEY, JSON.stringify([...hiddenConvIds])); } catch (e) {} }
+function currentConv() { return convs.find(c => !c.toTs) || convs[convs.length - 1]; }
+function selectedConv() { return convs.find(c => c.id === selectedConvId) || currentConv(); }
+function convAutoTitle(c) {
+  if (c.customTitle) return c.customTitle;
+  const inRange = lastRenderedList.filter(m => (!c.fromTs || (m.ts || "") > c.fromTs) && (!c.toTs || (m.ts || "") <= c.toTs));
+  const firstUser = inRange.find(m => m.role === "user" && m.text);
+  if (firstUser) return firstUser.text.trim().slice(0, 28);
+  return c.title || "محادثة جديدة";
+}
+function scrollChatToBottom() { const box = $("#messages"); if (box) box.scrollTop = box.scrollHeight; }
+function renderConvList() {
+  const panel = $("#conv-panel");
+  if (!panel) return;
+  panel.innerHTML = "";
+  const sel = selectedConv();
+  for (const c of convs.filter(x => !hiddenConvIds.has(x.id))) {
+    const row = document.createElement("div");
+    row.className = "conv-row" + (sel && sel.id === c.id ? " sel" : "");
+    const t = document.createElement("span");
+    t.className = "conv-title";
+    t.textContent = convAutoTitle(c);
+    t.addEventListener("click", () => selectConv(c.id));
+    const rn = document.createElement("button");
+    rn.className = "conv-act"; rn.textContent = "✎"; rn.title = "تسمية المحادثة";
+    rn.addEventListener("click", (e) => { e.stopPropagation(); renameConv(c.id); });
+    const del = document.createElement("button");
+    del.className = "conv-act"; del.textContent = "×"; del.title = "حذف المحادثة نهائيًا من سجل التطبيق";
+    del.addEventListener("click", (e) => { e.stopPropagation(); deleteConv(c.id); });
+    row.appendChild(t); row.appendChild(rn); row.appendChild(del);
+    panel.appendChild(row);
+  }
+  const nb = document.createElement("button");
+  nb.className = "btn ghost conv-new"; nb.textContent = "＋ محادثة جديدة";
+  nb.addEventListener("click", newChat);
+  panel.appendChild(nb);
+}
+function selectConv(id) {
+  selectedConvId = id;
+  renderConvList();
+  renderMessages(lastRenderedList);
+  scrollChatToBottom();
+}
+function newChat() {
+  const last = lastRenderedList[lastRenderedList.length - 1];
+  const boundary = (last && last.ts) ? last.ts : new Date().toISOString();
+  const cur = currentConv();
+  if (cur) cur.toTs = boundary;
+  const nc = { id: "c" + Date.now(), title: "محادثة جديدة", fromTs: boundary, toTs: null };
+  convs.push(nc);
+  selectedConvId = nc.id;
+  saveConvs(); renderConvList(); renderMessages(lastRenderedList); scrollChatToBottom();
+}
+function renameConv(id) {
+  const c = convs.find(x => x.id === id);
+  if (!c) return;
+  const name = window.prompt("اسم المحادثة:", convAutoTitle(c));
+  if (name === null) return;
+  const trimmed = name.trim().slice(0, 60);
+  if (trimmed) c.customTitle = trimmed; else delete c.customTitle;
+  saveConvs(); renderConvList();
+}
+async function deleteConv(id) {
+  const c = convs.find(x => x.id === id);
+  if (!c) return;
+  if (!window.confirm("احذف المحادثة دي نهائيًا من سجل التطبيق؟\nرسايلها مش هترجع تاني لما تفتح التطبيق.")) return;
+  const last = lastRenderedList[lastRenderedList.length - 1];
+  const boundary = (last && last.ts) ? last.ts : new Date().toISOString();
+  if (!c.toTs) c.toTs = boundary;
+  // Delete the conversation's messages from the server first, so they
+  // never come back on reopen. The local list bookkeeping follows.
+  try {
+    const body = {};
+    if (c.fromTs) body.from_ts = c.fromTs;
+    if (c.toTs) body.to_ts = c.toTs;
+    await api("/api/messages/clear", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+  } catch (e) {
+    toast("تعذّر مسح رسايل المحادثة من السيرفر — اتشالت من القايمة بس");
+  }
+  hiddenConvIds.add(id);
+  if (selectedConvId === id) selectedConvId = null;
+  if (!currentConv() || hiddenConvIds.has(currentConv().id)) {
+    convs.push({ id: "c" + Date.now(), title: "محادثة جديدة", fromTs: boundary, toTs: null });
+  }
+  saveConvs(); renderConvList(); renderMessages(lastRenderedList); scrollChatToBottom();
+  await loadMessages();
+}
+// Quote-reply target (2026-12-02): the message being replied to. Its text
+// rides with the sent message as reply_to (stored on the user message and
+// shown as a quote block); the agent receives it as context.
+let replyTarget = null;
+function setReplyTarget(m) {
+  replyTarget = { key: msgKey(m), text: (m.text || "").slice(0, 300), role: m.role };
+  const q = $("#reply-quote");
+  q.textContent = "رداً على " + (m.role === "user" ? "رسالتك" : "رد الوكيل") + ": " + replyTarget.text;
+  $("#reply-bar").classList.add("show");
+  $("#input").focus();
+}
+function clearReplyTarget() { replyTarget = null; $("#reply-bar").classList.remove("show"); }
+let lastRenderedList = [];
+function msgKey(m) { return m.id || (m.ts + "|" + m.role + "|" + (m.text || "").length); }
+function makeDaySep(day) {
+  const sep = document.createElement("div");
+  sep.className = "day-sep"; sep.textContent = day; sep.dataset.day = day;
+  return sep;
+}
+const __boxContents = {};
+function copyText(text, btn) {
+  const done = () => { if (btn) { const old = btn.textContent; btn.textContent = "تم النسخ ✓"; setTimeout(() => btn.textContent = old, 1600); } };
+  const fail = () => { if (btn) toast("تعذّر النسخ"); };
+  try {
+    if (window.MuseClawClipboard && window.MuseClawClipboard.copy) { window.MuseClawClipboard.copy(text); done(); return; }
+  } catch (e) { /* fall through */ }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { fail(); }
+      ta.remove();
+    });
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { fail(); }
+  ta.remove();
+}
+function copyBox(id, btn) { const c = __boxContents[id]; if (c != null) copyText(c, btn); }
+function boxHtml(m) {
+  const b = m.box || {};
+  const id = m.id || ("box-" + Math.random().toString(36).slice(2));
+  __boxContents[id] = b.content || "";
+  const lang = b.language ? `<span class="lang">${esc(b.language)}</span>` : "";
+  const title = esc(b.title || (b.type === "code" ? "كود" : "نص"));
+  return `<div class="box-msg"><div class="box-head"><span>${title}</span>${lang}<button class="copy-btn" onclick="copyBox('${id}', this)">نسخ</button></div><div class="box-body ${b.type === "code" ? "code" : ""}">${esc(b.content || "")}</div></div>`;
+}
+function makeMsgEl(m, animate) {
+  const div = document.createElement("div");
+  div.className = "msg " + (m.role === "user" ? "out" : "in") + (animate ? " new" : "");
+  div.dataset.mid = msgKey(m);
+  div.dataset.day = fmtDay(m.ts) || "";
+  let inner = "";
+  if (m.kind === "box" && m.box) inner += boxHtml(m);
+  if (m.kind === "file" && m.file) inner += fileHtml(m.file);
+  if (m.reply_to) inner += `<div class="quote">رداً على: ${esc(m.reply_to)}</div>`;
+  if (m.text) inner += `<div class="mtext">${linkify(m.text)}</div>`;
+  const ticks = m.role === "user" ? `<span class="ticks">✓✓</span>` : "";
+  const agent = (m.role !== "user" && m.agent_name) ? `<span class="agent-tag">${esc(m.agent_name)}</span>` : "";
+  const model = m.model ? `<span class="model-tag">${esc(m.model.split("/").pop())}</span>` : "";
+  inner += `<div class="mtime">${agent}${model}<span>${fmtTime(m.ts)}</span>${ticks}<button class="msg-reply" title="رد على الرسالة" aria-label="رد على الرسالة">رد</button><button class="msg-del" title="مسح الرسالة نهائيًا من سجل التطبيق" aria-label="مسح الرسالة">×</button></div>`;
+  div.innerHTML = inner;
+  const repBtn = div.querySelector(".msg-reply");
+  if (repBtn) repBtn.addEventListener("click", (e) => { e.stopPropagation(); setReplyTarget(m); });
+  const delBtn = div.querySelector(".msg-del");
+  if (delBtn) delBtn.addEventListener("click", (e) => { e.stopPropagation(); hideMessage(m); });
+  bindVoicePlayers(div);
+  return div;
+}
+function trimRendered(box) {
+  // Keep at most MAX_MSGS message nodes; drop oldest first, and a day-sep
+  // whose day no longer has any message left in the DOM. Returns how many
+  // message nodes were removed (renderedIds is trimmed by the same count).
+  let removed = 0;
+  let msgs = box.querySelectorAll(".msg");
+  while (msgs.length > MAX_MSGS) {
+    const first = msgs[0];
+    const day = first.dataset.day;
+    first.remove(); removed++;
+    if (day && !box.querySelector('.msg[data-day="' + day.replace(/"/g, "") + '"]')) {
+      const sep = box.querySelector('.day-sep[data-day="' + day.replace(/"/g, "") + '"]');
+      if (sep) sep.remove();
+    }
+    msgs = box.querySelectorAll(".msg");
+  }
+  return removed;
+}
+function renderMessages(list) {
+  lastRenderedList = list;
+  if (clearedBeforeTs) list = list.filter(m => (m.ts || "") > clearedBeforeTs);
+  if (hiddenMsgKeys.size) list = list.filter(m => !hiddenMsgKeys.has(msgKey(m)));
+  const sel = selectedConv();
+  if (sel) list = list.filter(m => (!sel.fromTs || (m.ts || "") > sel.fromTs) && (!sel.toTs || (m.ts || "") <= sel.toTs));
+  const box = $("#messages");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  const keys = list.map(msgKey);
+  // 1. Identical list (the common 10 s poll case) — touch nothing.
+  if (keys.length === renderedIds.length && keys.every((k, i) => k === renderedIds[i])) return;
+  // 2. Append-only — add just the new nodes (before the typing indicator
+  // when it is showing, so it stays last).
+  const isPrefix = renderedIds.length > 0 && renderedIds.length <= keys.length &&
+    renderedIds.every((k, i) => k === keys[i]);
+  if (isPrefix) {
+    const typing = document.getElementById("typing");
+    for (let i = renderedIds.length; i < list.length; i++) {
+      const m = list[i];
+      const day = fmtDay(m.ts);
+      if (day && day !== renderedLastDay) {
+        renderedLastDay = day;
+        const sep = makeDaySep(day);
+        if (typing) box.insertBefore(sep, typing); else box.appendChild(sep);
+      }
+      const el = makeMsgEl(m, true);
+      if (typing) box.insertBefore(el, typing); else box.appendChild(el);
+      renderedIds.push(keys[i]);
+    }
+    const removed = trimRendered(box);
+    if (removed) renderedIds.splice(0, removed);
+    if (nearBottom) box.scrollTop = box.scrollHeight;
+    return;
+  }
+  // 3. Anything else (first load, middle change, shrink) — full rebuild,
+  // without replaying the pop animation on old messages.
+  box.innerHTML = "";
+  renderedIds = []; renderedLastDay = "";
+  if (!list.length) {
+    box.innerHTML = `<div class="empty">أهلاً بيك 👋<br>اكتب رسالة لـ muse_Hermes، أو ابعت صورة / فيديو / ملف صوت من زرار المشبك — أو اضغط على زرار الميك وسجّل رسالة صوتية، وهيرد عليك بفويس زي إنستنكت.</div>`;
+    return;
+  }
+  const shown = list.slice(-MAX_MSGS);
+  for (const m of shown) {
+    const day = fmtDay(m.ts);
+    if (day && day !== renderedLastDay) { renderedLastDay = day; box.appendChild(makeDaySep(day)); }
+    box.appendChild(makeMsgEl(m, false));
+  }
+  renderedIds = shown.map(msgKey);
+  if (nearBottom) box.scrollTop = box.scrollHeight;
+}
+// The chat always opens at the latest message (2026-12-02): after the
+// first load, jump to the bottom instantly (later polls only follow the
+// bottom when the user is already near it — renderMessages handles that).
+let firstLoadScrolled = false;
+async function loadMessages() {
+  try {
+    const d = await api(currentLine === "local" ? "/api/messages" : "/api/messages-openrouter");
+    renderMessages(d.messages || []);
+    hideSrvDown();
+    if (!firstLoadScrolled) { firstLoadScrolled = true; scrollChatToBottom(); }
+  }
+  catch (e) {
+    /* gate handles auth; a failed load with nothing rendered yet means the
+       server is unreachable at boot — show the unavailable screen. */
+    if (e && e.message !== "unauthorized" && !renderedIds.length) showSrvDown();
+  }
+}
+// Clear the shown chat for real (2026-12-03): deletes the messages from
+// the server's messages.json (POST /api/messages/clear) so they never come
+// back on reopen. The localStorage marker is kept as a fallback if the
+// server call fails. It never touches the gateway session, MEMORY.md,
+// transcripts, or any database.
+async function clearChatDisplay() {
+  const last = lastRenderedList[lastRenderedList.length - 1];
+  if (!last || !last.ts) return;
+  if (!window.confirm("امسح الدردشة الظاهرة نهائيًا من سجل التطبيق؟\nمش هترجع تاني لما تفتح التطبيق.")) return;
+  clearedBeforeTs = last.ts;
+  try { localStorage.setItem("musehermes-cleared-before-ts", clearedBeforeTs); } catch (e) {}
+  renderMessages(lastRenderedList);
+  try {
+    await api(currentLine === "local" ? "/api/messages/clear" : "/api/messages-openrouter/clear", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ before_ts: last.ts }) });
+    await loadMessages();
+  } catch (e) {
+    toast("تعذّر مسح الدردشة من السيرفر — اتخفت من الشاشة بس");
+  }
+}
+// Delete ONE message for real (2026-12-03): removes it from the server's
+// messages.json (POST /api/messages/delete) so it never comes back on
+// reopen. The localStorage hide is kept as a fallback if the server call
+// fails. Same rule as clear-all — never the gateway memory.
+async function hideMessage(m) {
+  const key = msgKey(m);
+  if (!window.confirm("امسح الرسالة دي نهائيًا من سجل التطبيق؟\nمش هترجع تاني لما تفتح التطبيق.")) return;
+  hiddenMsgKeys.add(key);
+  try { localStorage.setItem("musehermes-hidden-msgs", JSON.stringify([...hiddenMsgKeys].slice(-500))); } catch (e) {}
+  renderMessages(lastRenderedList);
+  try {
+    const body = {};
+    if (m.id) body.id = m.id; else body.key = key;
+    const d = await api(currentLine === "local" ? "/api/messages/delete" : "/api/messages-openrouter/delete", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+    if (d && d.deleted) {
+      hiddenMsgKeys.delete(key);
+      try { localStorage.setItem("musehermes-hidden-msgs", JSON.stringify([...hiddenMsgKeys].slice(-500))); } catch (e) {}
+    }
+    await loadMessages();
+  } catch (e) {
+    toast("تعذّر مسح الرسالة من السيرفر — اتخفت من الشاشة بس");
+  }
+}
+function typingOn() {
+  const box = $("#messages");
+  if (document.getElementById("typing")) return;
+  const t = document.createElement("div");
+  t.className = "typing"; t.id = "typing"; t.innerHTML = "<i></i><i></i><i></i>";
+  box.appendChild(t); box.scrollTop = box.scrollHeight;
+}
+function typingOff() { const t = document.getElementById("typing"); if (t) t.remove(); }
+
+async function sendText() {
+  const input = $("#input");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ""; autoGrow();
+  $("#btn-send").disabled = true;
+  typingOn();
+  try {
+    // Every message goes to the agent team (no button, no mode): the
+    // team turn takes ~60 s, so this call gets a 300 s budget and no
+    // retry on timeout (a retry would re-run the whole team turn).
+    // A quote-reply rides along as reply_to so the team answers in the
+    // quoted message's context.
+    const body = { text };
+    if (currentLine === "local") {
+      if (replyTarget) body.reply_to = replyTarget.text;
+    } else {
+      if (orModel) body.model = orModel;
+    }
+    const chatPath = currentLine === "local" ? "/api/chat" : "/api/chat-openrouter";
+    const res = await api(chatPath, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), timeout: 300000, noRetryOnTimeout: true });
+    // A real quota exhaustion comes back as a 200 with status
+    // "quota_exceeded" — only then show the quota toast.
+    if (res && res.status === "quota_exceeded") {
+      toast("انتهت حصة النماذج المجانية اليوم — ترجع ٢:٠٠ الفجر");
+    }
+    clearReplyTarget();
+  } catch (e) {
+    if (e.message !== "unauthorized") {
+      const d = await api(currentLine === "local" ? "/api/messages" : "/api/messages-openrouter").catch(() => null);
+      if (d) renderMessages(d.messages || []);
+      // Any failure here is a transport/server error, NOT the quota:
+      // say what actually happened instead of blaming the quota.
+      // api() throws AbortError on timeout, "HTTP 502/503/504" when the
+      // server is down, or the network error otherwise.
+      if (e.name === "AbortError") {
+        toast("انتهت مهلة الرد — جرّب تاني");
+      } else if (/^HTTP 50[234]$/.test(e.message || "")) {
+        toast("السيرفر مش متاح دلوقتي — جرّب تاني");
+      } else {
+        toast("تعذّر إرسال الرسالة — تحقق من الاتصال وجرّب تاني");
+      }
+      showSrvDown();
+    }
+  } finally {
+    typingOff();
+    $("#btn-send").disabled = false;
+    loadMessages();
+  }
+}
+function autoGrow() {
+  const t = $("#input");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 120) + "px";
+}
+
+/* ---------- upload ---------- */
+function uploadFile(file, caption, opts) {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    if (caption) fd.append("caption", caption);
+    if (opts && opts.voiceNote) fd.append("voice_note", "1");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.setRequestHeader("Authorization", "Bearer " + token);
+    const prog = $("#upload-prog");
+    prog.style.display = "block";
+    $("#upload-label").textContent = "جارٍ رفع " + file.name + "…";
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) $("#upload-fill").style.width = Math.round(e.loaded / e.total * 100) + "%";
+    };
+    xhr.onload = () => {
+      prog.style.display = "none"; $("#upload-fill").style.width = "0%";
+      if (xhr.status === 401) { showGate(); reject(new Error("unauthorized")); return; }
+      try { const d = JSON.parse(xhr.responseText); d.ok ? resolve(d) : reject(new Error(d.error || "upload failed")); }
+      catch (e) { reject(new Error("bad response")); }
+    };
+    xhr.onerror = () => { prog.style.display = "none"; reject(new Error("network error")); };
+    xhr.send(fd);
+  });
+}
+
+/* ---------- voice notes: tap-to-toggle, WhatsApp-style ---------- */
+/* v1.2.2: ONE tap starts recording in-page (MediaRecorder), up to 120 s;
+   a SECOND tap stops and opens the review bar (send / re-record /
+   cancel). No hold: a tap is never cancelled by releasing the button or
+   by the permission dialog appearing, and a tap while a start is pending
+   is ignored. Under 1 s cancels. The clip uploads as a voice note, then
+   starts an agent job via /api/agent/voice — the bridge transcribes it
+   locally, the agent answers, and the reply comes back as a voice-note
+   bubble (Achird/Charon by the feeling of the reply).
+   In the app the WebView needs the native audio-capture permission grant
+   (MainActivity onPermissionRequest): when RECORD_AUDIO is already
+   granted the native side grants silently — no dialog, no question. The
+   dialog appears only when the permission is not granted, once; in a
+   desktop browser getUserMedia asks directly.
+   v1.2.3: one tap races BOTH capture paths (native MuseClawRecorder +
+   WebView getUserMedia); first success wins, silent switch, no error
+   toast even if both fail — the mic button state is the only signal. */
+const MIC_MAX_SEC = 120;
+let recState = null;
+let recPending = null;   // v1.2.2: a mic start awaiting the stream (tap-to-toggle: never cancelled)
+/* v1.2.3: render a getUserMedia failure honestly — name + message, capped
+   so the toast stays readable. 1.2.2 is installed + the OS permission is
+   granted, yet getUserMedia still rejects with a NON-permission error;
+   the generic "try again" hid the cause. The real name (NotReadableError
+   = mic busy, SecurityError = insecure context, AbortError, …) is what
+   names the fix, so it is printed from the first tap. Some WebView
+   builds reject with an empty name — fall back to String(err). */
+function micErrDetail(err) {
+  try {
+    const name = err && err.name ? String(err.name) : "";
+    const msg = err && err.message ? String(err.message) : "";
+    let s = name || "UnknownError";
+    if (msg && msg !== name) s += ": " + msg;
+    if (!name && !msg) { const t = String(err); if (t && t !== "undefined" && t !== "[object Object]") s = t; }
+    return s.length > 140 ? s.slice(0, 137) + "…" : s;
+  } catch (_) { return "UnknownError"; }
+}
+let lastMicStream = null;   // v1.2.3: last acquired stream — stopped before a new request so a leaked track never keeps the mic busy (NotReadableError)
+function stopStreamTracks(s) { try { (s ? s.getTracks() : []).forEach(t => { try { t.stop(); } catch (_) {} }); } catch (_) {} }
+function recTimerText(sec) { return Math.floor(sec / 60) + ":" + String(Math.floor(sec % 60)).padStart(2, "0"); }
+function recEffectiveSec(st) {
+  const now = Date.now();
+  let paused = st.pausedTotal || 0;
+  if (st.paused) paused += now - (st.pauseStartedAt || now);
+  return Math.max(0, (now - st.startedAt - paused) / 1000);
+}
+/* v1.2.3: ONE tap races BOTH capture paths — native Android recording
+   (window.MuseClawRecorder: MediaRecorder over the JS bridge) and WebView
+   getUserMedia — first success wins, the loser is torn down silently.
+   Why: WebView getUserMedia fails on this phone with NotReadableError
+   "Could not start audio source" even with the OS permission granted and
+   no other app holding the mic (no green mic dot ever) — the WebView
+   audio source itself cannot start there, while the native MediaRecorder
+   uses the same permission + MIC source through Android's own audio
+   framework. SILENT SWITCH (user instruction 2026-12-01): no error
+   toast anywhere in this path — a failed side is console-logged only;
+   if both fail, nothing starts and the mic button simply stays idle.
+   The button state (recording or not) is the only signal. */
+let micRace = null;   // v1.2.3: {id, winner, finished, webDone, nativeDone, webStream, nativeReady, timer}
+function micRaceLog(side, err) { try { console.warn("[mic] " + side + " path failed: " + micErrDetail(err)); } catch (_) {} }
+function micRaceSettle(race) {
+  if (!micRace || micRace !== race || race.finished) return;
+  if (race.winner) return;
+  // Prefer native when both are ready in the same turn; otherwise the
+  // first success wins (native is usually first — it is one binder call).
+  if (race.nativeReady) { micRaceWinNative(race); return; }
+  if (race.webStream) {
+    if (micRaceWinWeb(race)) return;
+    // Web won the stream but its MediaRecorder could not start: fall
+    // back to native if it already reported success, else wait for it;
+    // if native already failed too, abort silently.
+    if (race.nativeDone) micRaceAbort(race);
+    return;
+  }
+  if (race.webDone && race.nativeDone) micRaceAbort(race);
+}
+function micRaceAbort(race) {
+  // Both sides failed (or the watchdog fired with nothing ready): stop
+  // anything that started late, reset, and stay silent — the idle mic
+  // button is the only signal.
+  race.finished = true;
+  if (race.timer) { clearTimeout(race.timer); race.timer = null; }
+  if (race.webStream) { stopStreamTracks(race.webStream); race.webStream = null; }
+  if (race.nativeReady) { try { window.MuseClawRecorder.cancel(); } catch (_) {} }
+  if (micRace === race) micRace = null;
+  recPending = null;
+}
+function micRaceNativeDone(race, ok, err) {
+  if (micRace !== race || race.finished) return;
+  race.nativeDone = true;
+  if (ok) race.nativeReady = true;
+  else if (err) micRaceLog("native", err);
+  micRaceSettle(race);
+}
+function micRaceWebDone(race, stream, err) {
+  if (micRace !== race || race.finished) return;
+  race.webDone = true;
+  if (err) micRaceLog("web", err);
+  else race.webStream = stream;
+  micRaceSettle(race);
+}
+function micRaceWinNative(race) {
+  race.finished = true; race.winner = "native";
+  if (race.timer) { clearTimeout(race.timer); race.timer = null; }
+  if (race.webStream) { stopStreamTracks(race.webStream); race.webStream = null; }
+  if (micRace === race) micRace = null;
+  recPending = null;
+  const btn = $("#btn-mic"), timer = $("#rec-timer"), pauseBtn = $("#btn-rec-pause");
+  btn.classList.add("recording");
+  timer.style.display = "";
+  if (pauseBtn) { pauseBtn.style.display = ""; pauseBtn.textContent = "⏸"; pauseBtn.title = "إيقاف مؤقت"; }
+  const startedAt = Date.now();
+  const tick = setInterval(() => {
+    const st = recState; if (!st) { clearInterval(tick); return; }
+    const sec = recEffectiveSec(st);
+    timer.textContent = recTimerText(sec);
+    if (sec >= MIC_MAX_SEC) micStop(true);
+  }, 250);
+  recState = { native: true, tick, startedAt, paused: false, pausedTotal: 0, pauseStartedAt: 0, awaitingStop: false, pendingSend: false, stopDurSec: 0, stopTimer: null };
+}
+/* Web win: returns true once its MediaRecorder is actually recording;
+   false when construction/start throws (the race then falls back). */
+function micRaceWinWeb(race) {
+  const stream = race.webStream; race.webStream = null;
+  const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } }) || "";
+  let recorder;
+  try { recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+  catch (err) { micRaceLog("web", err); stopStreamTracks(stream); lastMicStream = null; return false; }
+  const chunks = [];
+  recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+  const btn = $("#btn-mic"), timer = $("#rec-timer"), pauseBtn = $("#btn-rec-pause");
+  const startedAt = Date.now();
+  const tick = setInterval(() => {
+    const st = recState; if (!st) { clearInterval(tick); return; }
+    const sec = recEffectiveSec(st);
+    timer.textContent = recTimerText(sec);
+    if (sec >= MIC_MAX_SEC) micStop(true);
+  }, 250);
+  try { recorder.start(250); }
+  catch (err) {
+    // A start() throw used to leave recState set + the stream open
+    // (poisoned next tap + busy mic) — clean up fully, race falls back.
+    micRaceLog("web", err);
+    clearInterval(tick);
+    stopStreamTracks(stream); lastMicStream = null;
+    return false;
+  }
+  lastMicStream = stream;
+  race.finished = true; race.winner = "web";
+  if (race.timer) { clearTimeout(race.timer); race.timer = null; }
+  if (micRace === race) micRace = null;
+  recPending = null;
+  btn.classList.add("recording");
+  timer.style.display = "";
+  if (pauseBtn) { pauseBtn.style.display = ""; pauseBtn.textContent = "⏸"; pauseBtn.title = "إيقاف مؤقت"; }
+  recState = { recorder, chunks, stream, tick, startedAt, paused: false, pausedTotal: 0, pauseStartedAt: 0 };
+  return true;
+}
+/* Native callbacks (called by MainActivity via evaluateJavascript). */
+window.__nativeRecStarted = function () {
+  if (micRace) { micRaceNativeDone(micRace, true, null); return; }
+  // Stale: a recording started after its race ended (watchdog fired, or
+  // the web side won first) — stop it silently so no stray recorder
+  // holds the mic.
+  try { window.MuseClawRecorder.cancel(); } catch (_) {}
+};
+window.__nativeRecError = function (detail) {
+  if (micRace) { micRaceNativeDone(micRace, false, detail); return; }
+  try { console.warn("[mic] native error (no race): " + detail); } catch (_) {}
+};
+window.__nativeRecStopped = function (b64, mime) {
+  const st = recState;
+  if (!st || !st.native || !st.awaitingStop) return; // stale
+  st.awaitingStop = false;
+  if (st.stopTimer) { clearTimeout(st.stopTimer); st.stopTimer = null; }
+  const send = st.pendingSend, durSec = st.stopDurSec;
+  clearInterval(st.tick);
+  $("#btn-mic").classList.remove("recording");
+  $("#rec-timer").style.display = "none";
+  const pauseBtn = $("#btn-rec-pause"); if (pauseBtn) pauseBtn.style.display = "none";
+  recState = null;
+  let blob = null;
+  try {
+    const bin = atob(b64 || "");
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    blob = new Blob([bytes], { type: mime || "audio/mp4" });
+  } catch (_) { blob = null; }
+  if (!send || durSec < 1 || !blob || !blob.size) {
+    if (send && durSec >= 1) { /* empty native clip: silent discard */ }
+    else if (send) toast("التسجيل قصير جداً — سجّل أكتر من ثانية");
+    return;
+  }
+  enterReview(blob, durSec);
+};
+async function micStart(e) {
+  if (e) e.preventDefault();
+  if (recState || recPending || micRace) return;
+  // A tap is a START and is never cancelled by releasing the button or
+  // by the permission dialog appearing; the pending start always
+  // completes once a side wins. No error toast anywhere in this path.
+  const hasNative = !!(window.MuseClawRecorder && window.MuseClawRecorder.start);
+  const hasWeb = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  if (!hasNative && !hasWeb) return;
+  if (window.isSecureContext === false) { try { console.warn("[mic] insecure context"); } catch (_) {} return; }
+  recPending = true;
+  const race = micRace = { id: Date.now() + "-" + Math.random(), winner: null, finished: false, webDone: false, nativeDone: false, webStream: null, nativeReady: false, timer: null };
+  // Watchdog: a side that never answers (broken bridge, hung prompt)
+  // must not leave the mic button stuck pending forever.
+  race.timer = setTimeout(() => { if (micRace === race) micRaceAbort(race); }, 10000);
+  // Native side (fire-and-forget; reports via __nativeRecStarted/Error).
+  if (hasNative) {
+    try { window.MuseClawRecorder.start(); }
+    catch (err) { micRaceNativeDone(race, false, err); }
+  } else { micRaceNativeDone(race, false, null); }
+  // Web side. A track leaked by an earlier aborted start keeps the mic
+  // busy and the next getUserMedia fails NotReadableError — stop it first.
+  if (hasWeb) {
+    if (lastMicStream) { stopStreamTracks(lastMicStream); lastMicStream = null; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      if (micRace !== race || race.finished) { stopStreamTracks(stream); return; }
+      if (!stream.getAudioTracks || !stream.getAudioTracks().length) {
+        stopStreamTracks(stream);
+        micRaceWebDone(race, null, "NoAudioTracks");
+        return;
+      }
+      micRaceWebDone(race, stream, null);
+    }).catch(err => { if (micRace === race) micRaceWebDone(race, null, err); });
+  } else { micRaceWebDone(race, null, null); }
+}
+function micStop(send) {
+  if (!recState) return;
+  if (recState.awaitingStop) return; // native stop already in flight
+  const st = recState; recState = null;
+  const durSec = recEffectiveSec(st);
+  if (st.native) {
+    // Native stop is async: the base64 clip arrives via
+    // __nativeRecStopped. Keep the state on `st` (recState is already
+    // null so a new tap cannot start mid-stop); the 5 s watchdog
+    // resets the UI silently if the native side never answers.
+    st.awaitingStop = true; st.pendingSend = !!send; st.stopDurSec = durSec;
+    recState = st;
+    st.stopTimer = setTimeout(() => {
+      if (recState === st && st.awaitingStop) {
+        try { window.MuseClawRecorder.cancel(); } catch (_) {}
+        clearInterval(st.tick);
+        $("#btn-mic").classList.remove("recording");
+        $("#rec-timer").style.display = "none";
+        const pb = $("#btn-rec-pause"); if (pb) pb.style.display = "none";
+        recState = null;
+      }
+    }, 5000);
+    try { window.MuseClawRecorder.stop(); }
+    catch (_) { /* stop() never started: the watchdog above resets */ }
+    return;
+  }
+  clearInterval(st.tick);
+  $("#btn-mic").classList.remove("recording");
+  $("#rec-timer").style.display = "none";
+  const pauseBtn = $("#btn-rec-pause");
+  if (pauseBtn) pauseBtn.style.display = "none";
+  st.recorder.onstop = () => {
+    stopStreamTracks(st.stream);
+    if (lastMicStream === st.stream) lastMicStream = null;
+    if (!send || durSec < 1) { if (send) toast("التسجيل قصير جداً — سجّل أكتر من ثانية"); return; }
+    const blob = new Blob(st.chunks, { type: st.recorder.mimeType || "audio/webm" });
+    enterReview(blob, durSec);
+  };
+  try { st.recorder.stop(); } catch (_) { stopStreamTracks(st.stream); if (lastMicStream === st.stream) lastMicStream = null; }
+}
+function toggleRecPause() {
+  const st = recState;
+  if (!st) return;
+  if (st.native) {
+    // Native pause/resume answer synchronously; a false leaves the
+    // state untouched (recording continues) — silent either way.
+    try {
+      if (!st.paused) {
+        if (!window.MuseClawRecorder.pause()) return;
+        st.paused = true;
+        st.pauseStartedAt = Date.now();
+        const b = $("#btn-rec-pause"); if (b) { b.textContent = "▶"; b.title = "استئناف"; }
+      } else {
+        if (!window.MuseClawRecorder.resume()) return;
+        st.pausedTotal += Date.now() - (st.pauseStartedAt || Date.now());
+        st.paused = false;
+        const b = $("#btn-rec-pause"); if (b) { b.textContent = "⏸"; b.title = "إيقاف مؤقت"; }
+      }
+    } catch (_) { /* silent: recording continues */ }
+    return;
+  }
+  try {
+    if (st.recorder.state === "recording" && typeof st.recorder.pause === "function") {
+      st.recorder.pause();
+      st.paused = true;
+      st.pauseStartedAt = Date.now();
+      const b = $("#btn-rec-pause"); if (b) { b.textContent = "▶"; b.title = "استئناف"; }
+    } else if (st.recorder.state === "paused" && typeof st.recorder.resume === "function") {
+      st.recorder.resume();
+      st.pausedTotal += Date.now() - (st.pauseStartedAt || Date.now());
+      st.paused = false;
+      const b = $("#btn-rec-pause"); if (b) { b.textContent = "⏸"; b.title = "إيقاف مؤقت"; }
+    }
+  } catch (_) { /* pause unsupported — recording continues */ }
+}
+/* ---- v1.2.1 review bar: preview, send, re-record, cancel ---- */
+let reviewBlob = null;
+let reviewUrl = null;
+function reviewCleanup() {
+  const a = $("#rr-audio");
+  if (a) { try { a.pause(); } catch (_) {} a.removeAttribute("src"); a.load(); }
+  if (reviewUrl) { try { URL.revokeObjectURL(reviewUrl); } catch (_) {} reviewUrl = null; }
+  reviewBlob = null;
+  const bar = $("#rec-review"); if (bar) bar.style.display = "none";
+  const playBtn = $("#btn-rr-play"); if (playBtn) playBtn.textContent = "▶";
+  const seek = $("#rr-seek"); if (seek) seek.value = "0";
+  const timeEl = $("#rr-time"); if (timeEl) timeEl.textContent = "0:00";
+}
+function enterReview(blob, durSec) {
+  reviewCleanup();
+  reviewBlob = blob;
+  reviewUrl = URL.createObjectURL(blob);
+  const a = $("#rr-audio");
+  if (a) a.src = reviewUrl;
+  const timeEl = $("#rr-time"); if (timeEl) timeEl.textContent = recTimerText(durSec);
+  const bar = $("#rec-review"); if (bar) bar.style.display = "";
+}
+async function sendReview() {
+  if (!reviewBlob) return;
+  const blob = reviewBlob;
+  const ext = (blob.type || "").indexOf("mp4") >= 0 ? "m4a" : "webm";
+  const file = new File([blob], "voice-note-" + Date.now() + "." + ext, { type: blob.type });
+  reviewCleanup();
+  try {
+    const d = await uploadFile(file, "", { voiceNote: true });
+    startVoiceJob(d.file.id);
+    loadMessages();
+  } catch (err) { toast("تعذّر رفع الرسالة الصوتية"); }
+}
+function redoReview() {
+  reviewCleanup();
+  micStart(null);
+}
+function cancelReview() { reviewCleanup(); }
+function bindRecReview() {
+  const pauseBtn = $("#btn-rec-pause");
+  if (pauseBtn) pauseBtn.addEventListener("click", (e) => { e.preventDefault(); toggleRecPause(); });
+  const playBtn = $("#btn-rr-play"), seek = $("#rr-seek"), sendBtn = $("#btn-rr-send"),
+        redoBtn = $("#btn-rr-redo"), cancelBtn = $("#btn-rr-cancel"), audio = $("#rr-audio");
+  if (playBtn && audio) playBtn.addEventListener("click", () => {
+    if (audio.paused) { audio.play().catch(() => {}); playBtn.textContent = "⏸"; }
+    else { audio.pause(); playBtn.textContent = "▶"; }
+  });
+  if (audio) {
+    audio.addEventListener("timeupdate", () => {
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        if (seek) seek.value = String((audio.currentTime / audio.duration) * 100);
+        const t = $("#rr-time"); if (t) t.textContent = recTimerText(audio.currentTime) + " / " + recTimerText(audio.duration);
+      }
+    });
+    audio.addEventListener("ended", () => { if (playBtn) playBtn.textContent = "▶"; if (seek) seek.value = "0"; });
+  }
+  if (seek && audio) seek.addEventListener("input", () => {
+    if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = (parseFloat(seek.value) / 100) * audio.duration;
+  });
+  if (sendBtn) sendBtn.addEventListener("click", sendReview);
+  if (redoBtn) redoBtn.addEventListener("click", redoReview);
+  if (cancelBtn) cancelBtn.addEventListener("click", cancelReview);
+}
+async function startVoiceJob(fileId) {
+  try {
+    const d = await api("/api/agent/voice", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ file_id: fileId }) });
+    agentJobId = d.job_id;
+    pollAgentJob(agentJobId);
+  } catch (e) { toast("تعذّر بدء الرد الصوتي"); }
+}
+/* v1.2.2: tap-to-toggle — one tap starts recording immediately, a second
+   tap stops and opens the review bar. A tap while a start is pending is
+   ignored; the pending start always completes. Tapping mic while a
+   review is open discards the review and starts a fresh recording. */
+function micToggle(e) {
+  if (e) e.preventDefault();
+  if (recState) { micStop(true); return; }
+  if (recPending) return;
+  if (reviewBlob) reviewCleanup();
+  micStart(null);
+}
+function bindMicButton() {
+  const btn = $("#btn-mic");
+  if (!btn) return;
+  btn.addEventListener("click", micToggle);
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+/* ---------- agent jobs (voice notes + steps UI) ---------- */
+let agentJobId = null;
+let agentPollTimer = null;
+const STEP_ICON = {running:"⏳", done:"✓", error:"❌", waiting:"⏸️", refused:"🚫"};
+function agentStepsHide() {
+  $("#agent-steps").classList.remove("show");
+  $("#agent-steps-list").innerHTML = ""; $("#agent-quota").textContent = "";
+  const c = $("#agent-confirm"); c.style.display = "none"; c.innerHTML = "";
+}
+function renderAgentSteps(job) {
+  $("#agent-steps").classList.add("show");
+  $("#agent-steps-list").innerHTML = (job.steps || []).map(s =>
+    `<div class="astep ${s.status}"><span class="st">${STEP_ICON[s.status] || "•"}</span><div><div>${esc(s.label)}</div>${s.detail ? `<div class="det">${esc(s.detail)}</div>` : ""}</div></div>`).join("");
+  $("#agent-quota").textContent = `استخدم ${job.requests_used || 0} طلب في الرد ده` +
+    (job.quota_remaining != null ? ` — المتبقي اليوم: ${job.quota_remaining}` : "");
+  const conf = $("#agent-confirm");
+  if (job.status === "needs_confirmation" && job.pending_action) {
+    conf.style.display = "flex";
+    conf.innerHTML = `<button class="confirm-btn yes" id="agent-yes">أوافق — نفذ</button><button class="confirm-btn no" id="agent-no">أرفض</button>`;
+    $("#agent-yes").onclick = () => confirmAgent(job.id, job.pending_action.id, true);
+    $("#agent-no").onclick = () => confirmAgent(job.id, job.pending_action.id, false);
+  } else { conf.style.display = "none"; conf.innerHTML = ""; }
+}
+async function pollAgentJob(jobId) {
+  if (agentPollTimer) clearTimeout(agentPollTimer);
+  let job = null;
+  try { const d = await api("/api/agent/job?id=" + encodeURIComponent(jobId)); job = d.job; }
+  catch (e) { /* transient: retry */ }
+  if (!job) { agentPollTimer = setTimeout(() => pollAgentJob(jobId), 2000); return; }
+  renderAgentSteps(job);
+  if (job.status === "running" || job.status === "needs_confirmation") {
+    agentPollTimer = setTimeout(() => pollAgentJob(jobId), 1500);
+    return;
+  }
+  agentJobId = null;
+  setTimeout(() => { agentStepsHide(); loadMessages(); loadUsage(); }, 1500);
+}
+async function confirmAgent(jobId, actionId, approve) {
+  try {
+    await api("/api/agent/confirm", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ job_id: jobId, action_id: actionId, approve }) });
+  } catch (e) { toast("تعذّر إرسال التأكيد"); return; }
+  pollAgentJob(jobId);
+}
+async function startAgentJob(text, fileId) {
+  try {
+    const d = await api("/api/agent", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ text, file_id: fileId || undefined }) });
+    agentJobId = d.job_id;
+    agentStepsHide();
+    renderAgentSteps({ steps: [{ label: "بيبدأ المهمة…", status: "running", detail: "" }], requests_used: 0, quota_remaining: null, status: "running" });
+    loadMessages();
+    pollAgentJob(agentJobId);
+  } catch (e) {
+    toast("تعذّر بدء مهمة الوكيل");
+  }
+}
+
+/* ---------- usage / models ---------- */
+function renderUsage() {
+  if (currentLine === "local") {
+    const fill = $("#usage-fill"), text = $("#usage-text"), note = $("#usage-note"), reset = $("#usage-reset");
+    const m = currentLocalModel;
+    text.innerHTML = m ? `الموديل المحلي الحالي: <b>${esc(m.name)}</b>` : "<b>الموديل المحلي</b> — بيتحمّل…";
+    fill.style.width = "100%"; fill.className = "usage-fill";
+    reset.textContent = "";
+    note.textContent = m ? `${esc(m.size || "")} • ${esc(m.speed || "")} — شغال محلي، من غير API` : "";
+    return;
+  }
+  if (!usage) return;
+  const key = usage.key || {};
+  const used = key.freeDailyUsed, limit = key.freeDailyLimit, rem = key.freeDailyRemaining;
+  const fill = $("#usage-fill"), text = $("#usage-text"), note = $("#usage-note"), reset = $("#usage-reset");
+  if (used == null || limit == null) {
+    text.innerHTML = "<b>الاستخدام اليومي غير متاح حالياً</b>";
+    fill.style.width = "0%"; reset.textContent = ""; note.textContent = "";
+    return;
+  }
+  const pct = Math.min(100, Math.round(used / limit * 100));
+  text.innerHTML = `استخدمت <b>${used} من ${limit}</b> طلب — الباقي <b>${rem}</b>`;
+  fill.style.width = pct + "%";
+  fill.className = "usage-fill" + (rem === 0 ? " out" : pct >= 80 ? " warn" : "");
+  if (usage.resetAt) {
+    const d = new Date(usage.resetAt);
+    reset.textContent = "يتجدد " + d.toLocaleTimeString("ar-EG", {hour:"2-digit", minute:"2-digit"});
+  }
+  note.textContent = rem === 0
+    ? "الحصة خلصت — الردود النصية ترجع ٢:٠٠ الفجر، بس إرسال الملفات شغال."
+    : `النموذج الحالي: ${currentPrimary ? currentPrimary.split("/").pop() : "—"}`;
+  $("#presence-text").textContent = rem === 0 ? "الحصة خلصت — يرجع ٢:٠٠ الفجر" : "متصل بالسيرفر";
+  document.querySelector("#presence .dot").classList.toggle("off", rem === 0);
+}
+async function loadUsage() {
+  try {
+    const d = await api("/api/usage");
+    usage = d; lastUsageAt = Date.now(); models = d.models || []; counts = d.usageCounts || {};
+    const uk = (d && d.key) || {};
+    paidBalance = (uk.paidBalance == null ? null : Number(uk.paidBalance));
+    paidBalanceKnown = !!uk.paidBalanceKnown;
+    currentPrimary = d.currentPrimary; currentFallbacks = d.currentFallbacks || [];
+    renderUsage(); renderModelSummary(); loadAccount();
+  } catch (e) { /* silent; retry next poll */ }
+}
+/* ---------- account + full live models (direct OpenRouter link) ---------- */
+/* The account card and the models sheet talk STRAIGHT to OpenRouter through
+   the bridge: /api/key/account reads GET /api/v1/key with the ACTIVE key
+   (the app-entered key when one is applied, else the server key), and
+   /api/models/list fetches GET /api/v1/models live on every call — the
+   same data openrouter.ai/models is built from. No account name, email,
+   or model list is baked into this page anywhere. */
+let account = null, lastAccountAt = 0;
+let paidBalance = null, paidBalanceKnown = false;
+/* Paid models follow the account's REAL balance (user order 2026-12-01):
+   unlocked when the account holds paid balance; locked with an honest
+   note when the balance is KNOWN to be zero. Unknown balance (credits
+   fetch failed) stays permissive — the server's 402 backstop protects
+   a zero balance, so a glitch never re-locks his models. */
+function canUsePaid() { return !paidBalanceKnown || (paidBalance != null && paidBalance > 0); }
+let fullModels = null, fullModelsMeta = null;
+function fmtNum(n) {
+  if (n == null || n === "—") return "—";
+  return Number(n).toLocaleString("en-US");
+}
+async function loadAccount(force) {
+  if (!force && account && Date.now() - lastAccountAt < 60000) { renderAccount(); return; }
+  try {
+    const d = await api("/api/key/account");
+    account = d; lastAccountAt = Date.now(); renderAccount();
+  } catch (e) { /* silent; retry next poll */ }
+}
+function renderAccount() {
+  const el = $("#account-box"); if (!el) return;
+  if (!account || !account.ok) {
+    el.innerHTML = `<div class="muted">تعذّر تحميل بيانات حساب OpenRouter — جرّب تاني بعد شوية.</div>`;
+    return;
+  }
+  const a = account;
+  const src = a.source === "app" ? "مفتاح التطبيق" : "مفتاح السيرفر";
+  const plan = a.isFreeTier ? "مجاني" : "مدفوع";
+  const uk = (typeof usage !== "undefined" && usage && usage.key) || {};
+  const balKnown = paidBalanceKnown || !!uk.paidBalanceKnown;
+  const bal = paidBalanceKnown ? paidBalance : uk.paidBalance;
+  const balTxt = balKnown ? "$" + Number(bal).toFixed(2) : "—";
+  const lim = a.limit == null ? "بلا حد" : fmtNum(a.limit);
+  const rl = a.rateLimit || {};
+  const rlTxt = (rl.requests == null || rl.requests < 0) ? "بلا حد" : `${fmtNum(rl.requests)} طلب / ${rl.interval || ""}`;
+  const tag = a.stale ? `<span class="pill gold">نسخة محفوظة</span>` : `<span class="pill">مباشر</span>`;
+  el.innerHTML =
+    `<div class="kv"><span class="k">الحساب</span><span class="v">${esc(a.label || "—")} ${tag}</span></div>` +
+    `<div class="kv"><span class="k">المفتاح النشط</span><span class="v">${src}</span></div>` +
+    `<div class="kv"><span class="k">الخطة</span><span class="v">${plan}</span></div>` +
+    `<div class="kv"><span class="k">الاستخدام الكلي</span><span class="v">${fmtNum(a.usage ?? "—")} / ${lim}</span></div>` +
+    `<div class="kv"><span class="k">الحصة اليومية المجانية</span><span class="v">${a.freeDailyUsed ?? "—"} من ${a.freeDailyLimit ?? "—"} — الباقي ${a.freeDailyRemaining ?? "—"}</span></div>` +
+    `<div class="kv"><span class="k">الرصيد المدفوع</span><span class="v">${balTxt}</span></div>` +
+    `<div class="kv"><span class="k">حد الطلبات</span><span class="v">${rlTxt}</span></div>`;
+}
+async function loadFullModels() {
+  const d = await api("/api/models/list");
+  fullModels = d.models || []; fullModelsMeta = d; models = fullModels;
+  return d;
+}
+function pricePerM(v) {
+  const n = parseFloat(v);
+  if (!n) return "مجاني";
+  return "$" + (n * 1e6).toFixed(2) + " / مليون توكن";
+}
+function modelDetails(m) {
+  const p = m.pricing || {};
+  const lines = [];
+  if (m.description) lines.push(`<div class="mdesc">${esc(String(m.description).slice(0, 220))}</div>`);
+  const bits = [];
+  if (m.context_length != null) bits.push(`السياق: ${fmtNum(m.context_length)} توكن`);
+  const arch = m.architecture || {};
+  if (arch.modality) bits.push(`النوع: ${esc(arch.modality)}`);
+  const tp = m.top_provider || {};
+  if (tp.max_completion_tokens != null) bits.push(`أقصى إخراج: ${fmtNum(tp.max_completion_tokens)} توكن`);
+  if (bits.length) lines.push(`<div class="md">${bits.join(" • ")}</div>`);
+  const pr = [];
+  pr.push(`إدخال: ${pricePerM(p.prompt)}`);
+  pr.push(`إخراج: ${pricePerM(p.completion)}`);
+  if (parseFloat(p.request || 0)) pr.push(`طلب: ${pricePerM(p.request)}`);
+  if (parseFloat(p.image || 0)) pr.push(`صورة: ${pricePerM(p.image)}`);
+  if (parseFloat(p.input_cache_read || 0)) pr.push(`كاش قراءة: ${pricePerM(p.input_cache_read)}`);
+  if (parseFloat(p.input_cache_write || 0)) pr.push(`كاش كتابة: ${pricePerM(p.input_cache_write)}`);
+  lines.push(`<div class="md">${pr.join(" • ")}</div>`);
+  const prl = m.per_request_limits;
+  if (prl) {
+    const lb = [];
+    if (prl.prompt_tokens != null) lb.push(`حد الطلب: ${fmtNum(prl.prompt_tokens)} توكن`);
+    if (prl.completion_tokens != null) lb.push(`حد الإخراج: ${fmtNum(prl.completion_tokens)} توكن`);
+    if (lb.length) lines.push(`<div class="md">${lb.join(" • ")}</div>`);
+  }
+  const sp = m.supported_parameters || [];
+  if (sp.length) lines.push(`<div class="md">إعدادات مدعومة (${sp.length}): ${esc(sp.join("، "))}</div>`);
+  return lines.join("");
+}
+function freeList() { return (fullModels || models).filter((m) => String(m.id).endsWith(":free")); }
+function paidList() { return (fullModels || models).filter((m) => !String(m.id).endsWith(":free")); }
+/* ---------- model search (v1.2.0): client-side filter over the list
+   already fetched from OpenRouter — no extra API calls. Matches name or
+   id (provider is the part before "/" in the id, so "qwen", "google",
+   "meta" all work). Ordering is untouched: free first, least-used first,
+   then paid. Clearing the box restores the full list. */
+let sheetFree = [], sheetPaid = [];
+function modelMatches(m, q) {
+  if (!q) return true;
+  const hay = ((m.name || "") + " " + (m.id || "")).toLowerCase();
+  return hay.includes(q);
+}
+function modelRowHtml(m, isFree) {
+  const used = counts[m.id]?.attempts || 0;
+  const cur = m.id === currentPrimary ? ` <span class="pill">الحالي</span>` : "";
+  if (isFree) return `<div class="model-row"><div class="mi"><div class="mn">${esc(m.name || m.id)}${cur}</div><div class="ms">${esc(m.id)}</div>${modelDetails(m)}</div><span class="use">${used} طلب</span><button class="btn ghost" data-use="${esc(m.id)}">استخدمه دلوقتي</button></div>`;
+  if (String(m.id).endsWith(":batch")) return `<div class="model-row"><div class="mi"><div class="mn">${esc(m.name || m.id)}</div><div class="ms">${esc(m.id)}</div>${modelDetails(m)}</div><span class="lock">🔒 باتش فقط — مش للمحادثة</span></div>`;
+  if (!canUsePaid()) return `<div class="model-row"><div class="mi"><div class="mn">${esc(m.name || m.id)}</div><div class="ms">${esc(m.id)}</div>${modelDetails(m)}</div><span class="lock">🔒 مدفوع — اشحن رصيد</span></div>`;
+  return `<div class="model-row"><div class="mi"><div class="mn">${esc(m.name || m.id)} <span class="pill">مدفوع</span>${cur}</div><div class="ms">${esc(m.id)}</div>${modelDetails(m)}</div><span class="use">${used} طلب</span><button class="btn ghost" data-use="${esc(m.id)}">استخدمه دلوقتي</button></div>`;
+}
+function bindModelUseButtons() {
+  document.querySelectorAll("#model-rows [data-use]").forEach((b) => b.addEventListener("click", async () => {
+    const id = b.getAttribute("data-use");
+    b.disabled = true;
+    try {
+      orModel = id;
+      try { localStorage.setItem("musehermes-or-model", id); } catch (e) {}
+      toast("تم — موديل شات OpenRouter: " + id.split("/").pop());
+      closeSheet(); renderUsage();
+    } catch (e) { toast("تعذّر التبديل"); }
+    b.disabled = false;
+  }));
+}
+function renderModelRows() {
+  const input = $("#model-search");
+  const q = (input ? input.value : "").trim().toLowerCase();
+  const free = sheetFree.filter((m) => modelMatches(m, q));
+  const paid = sheetPaid.filter((m) => modelMatches(m, q));
+  const el = $("#model-rows");
+  if (!el) return;
+  let html = "";
+  for (const m of free) html += modelRowHtml(m, true);
+  if (paid.length) {
+    html += `<div class="muted mt12">موديلات مدفوعة (${paid.length}) — ${canUsePaid() ? "اختيارها بيستهلك من رصيدك المدفوع" : "مقفولة — مفيش رصيد مدفوع في الحساب، اشحن من OpenRouter عشان تستخدمها"}:</div>`;
+    for (const m of paid) html += modelRowHtml(m, false);
+  }
+  if (!free.length && !paid.length) html = `<div class="empty">مفيش موديلات مطابقة لـ «${esc(q)}» — امسح البحث عشان ترجع القايمة كاملة.</div>`;
+  el.innerHTML = html;
+  bindModelUseButtons();
+  const cnt = $("#model-count");
+  if (cnt) cnt.textContent = q ? `${free.length + paid.length} من ${sheetFree.length + sheetPaid.length} موديل` : "";
+}
+function renderModelSummary() {
+  const list = (fullModels && fullModels.length) ? fullModels : models;
+  const free = list.filter((m) => String(m.id).endsWith(":free"));
+  const el = $("#model-summary");
+  el.textContent = free.length
+    ? `${free.length} نموذج مجاني من ${list.length} موديل — الحالي: ${currentPrimary ? currentPrimary.split("/").pop() : "—"}`
+    : "تعذّر تحميل قائمة الموديلات";
+}
+function openSheet(title, bodyHtml) {
+  $("#sheet-title").textContent = title;
+  $("#sheet-body").innerHTML = bodyHtml;
+  $("#sheet-back").classList.add("open");
+}
+function closeSheet() { $("#sheet-back").classList.remove("open"); }
+async function openModels() {
+  let meta = fullModelsMeta;
+  try { meta = await loadFullModels(); }
+  catch (e) { /* fall back to whatever list we already have */ }
+  const list = (fullModels && fullModels.length) ? fullModels : models;
+  sheetFree = [...list.filter((m) => String(m.id).endsWith(":free"))].sort((a, b) => (counts[a.id]?.attempts || 0) - (counts[b.id]?.attempts || 0));
+  sheetPaid = list.filter((m) => !String(m.id).endsWith(":free"));
+  const upd = meta && meta.updatedUtc ? new Date(meta.updatedUtc) : null;
+  const srcTxt = meta ? (meta.source === "live" ? "مباشر من OpenRouter" : "نسخة محفوظة — تعذّر الوصول لـ OpenRouter") : "";
+  const updTxt = upd ? `آخر تحديث: ${upd.toLocaleString("ar-EG", {hour:"2-digit", minute:"2-digit", day:"numeric", month:"numeric"})}` : "";
+  const html = `<div class="muted" style="margin-bottom:6px">مرتبة بالأقل استخداماً — دوس «استخدمه دلوقتي» لتبديل النموذج الحالي. ${updTxt}${srcTxt ? " • " + srcTxt : ""}</div>` +
+    `<input id="model-search" type="search" placeholder="ابحث بالاسم أو الشركة… (مثال: qwen، google، meta)" autocomplete="off" aria-label="ابحث بين الموديلات">` +
+    `<div class="muted" id="model-count"></div><div id="model-rows"></div>`;
+  openSheet("كل الموديلات", html);
+  const input = $("#model-search");
+  if (input) input.addEventListener("input", renderModelRows);
+  renderModelRows();
+}
+async function activateAutoSwitch() {
+  // Hermes: the OpenRouter line already auto-switches -- its fallback chain
+  // (picked model, then the live catalog) is built into /api/chat-openrouter.
+  // There is no gateway model plan to apply (the gateway stays local).
+  toast("التبديل التلقائي شغال أصلاً في شات OpenRouter — بيبدأ بالموديل اللي تختاره ويبدّل لوحده");
+  return;
+  const free = [...freeList()].sort((a, b) => (counts[a.id]?.attempts || 0) - (counts[b.id]?.attempts || 0));
+  if (!free.length) { toast("لا يوجد نماذج مجانية"); return; }
+  const primary = free[0].id;
+  // Full chain plan: remaining free (least-used-first), then ALL paid in
+  // catalog order. Paid models only answer if the account already has
+  // paid balance — nothing is ever bought or topped up.
+  const fallbacks = [
+    ...free.slice(1).map((m) => m.id),
+    ...paidList().map((m) => m.id),
+  ];
+  try {
+    const d = await api("/api/models/apply", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ primary, fallbacks, chain: true }) });
+    if (d.ok) { toast("التبديل التلقائي شغال — يبدأ بالأقل استخداماً ويبدّل لوحده"); loadUsage(); }
+    else toast("تعذّر التفعيل");
+  } catch (e) { toast("تعذّر التفعيل"); }
+}
+
+/* ---------- control ---------- */
+function setDot(id, txtId, ok, label) {
+  const dot = $(id), txt = $(txtId);
+  if (dot) dot.className = "dot" + (ok ? "" : " off");
+  if (txt) txt.textContent = label;
+}
+async function loadStatus() {
+  try {
+    const d = await api("/api/status");
+    statusData = d;
+    lastStatusAt = Date.now();
+    setDot("#dot-gw", "#txt-gw", d.gatewayUp, d.gatewayUp ? "شغال" : "واقف");
+    setDot("#dot-px", "#txt-px", d.proxyUp, d.proxyUp ? "شغال" : "واقف");
+    const tg = d.channels && d.channels.telegram;
+    const tgOk = !!(tg && tg.connected);
+    setDot("#dot-tg", "#txt-tg", tgOk, tgOk ? "متصل" : "غير متصل");
+    const waLinked = d.qr && d.qr.linked;
+    setDot("#dot-wa", "#txt-wa", waLinked, waLinked ? "مربوط" : "مش مربوط");
+    setDot("#m-dot-gw", "#m-txt-gw", d.gatewayUp, d.gatewayUp ? "شغال" : "واقف");
+    setDot("#m-dot-px", "#m-txt-px", d.proxyUp, d.proxyUp ? "شغال" : "واقف");
+    const pill = $("#srv-pill");
+    if (d.stopped) { pill.textContent = "موقوف"; pill.className = "pill red"; }
+    else if (d.gatewayUp && d.proxyUp) { pill.textContent = "شغال"; pill.className = "pill"; }
+    else { pill.textContent = "فيه مشكلة"; pill.className = "pill gold"; }
+    const disk = d.disk || {};
+    const freeGb = disk.free != null ? (disk.free / 1e9).toFixed(0) + " ج.ب فاضية" : "—";
+    const diskTotal = disk.total != null ? " من " + (disk.total / 1e9).toFixed(0) + " ج.ب" : "";
+    const mDisk = $("#m-disk"); if (mDisk) mDisk.textContent = freeGb + diskTotal;
+    const mem = d.memory || {};
+    const memText = (mem.total != null && mem.available != null)
+      ? ((mem.total - mem.available) / 1e9).toFixed(1) + " مستخدمة من " + (mem.total / 1e9).toFixed(1) + " ج.ب"
+      : "—";
+    $("#srv-kv").innerHTML =
+      `<div class="kv"><span class="k">مساحة القرص الفاضية</span><span class="v">${freeGb}${diskTotal}</span></div>` +
+      `<div class="kv"><span class="k">الذاكرة (RAM)</span><span class="v">${memText}</span></div>` +
+      `<div class="kv"><span class="k">حمل المعالج</span><span class="v">${(d.load || []).map((x) => (+x).toFixed(2)).join(" / ") || "—"}</span></div>` +
+      `<div class="kv"><span class="k">الأنوية</span><span class="v">${d.cpus ?? "—"}</span></div>` +
+      `<div class="kv"><span class="k">رسائل الوسيط</span><span class="v">أرسل ${d.relay ? d.relay.sent : 0} • استقبل ${d.relay ? d.relay.processed : 0}</span></div>` +
+      (d.processes || []).map((p) => {
+        const det = [
+          p.cpu != null ? `CPU ${(+p.cpu).toFixed(1)}%` : "",
+          p.mem != null ? `ذاكرة ${(+p.mem).toFixed(1)}%` : "",
+          p.uptime ? `منذ ${esc(p.uptime)}` : "",
+        ].filter(Boolean).join(" • ");
+        return `<div class="kv"><span class="k">${esc(p.label)} (PID ${esc(p.pid)})</span><span class="v">شغال${det ? " • " + det : ""}</span></div>`;
+      }).join("");
+    if (d.lastResult) $("#srv-result").textContent = "آخر أمر: " + d.lastResult;
+    renderQr(d.qr);
+    loadHealth();
+    loadKeyStatus();
+  } catch (e) { /* silent */ }
+}
+function fmtHealthTime(ts) {
+  if (!ts) return "—";
+  try { return new Date(ts * 1000).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch (e) { return "—"; }
+}
+function renderHealth(h) {
+  if (!h) return;
+  setDot("#dot-h-gw", "#txt-h-gw", h.gateway, h.gateway ? "شغال" : "واقف");
+  setDot("#dot-h-px", "#txt-h-px", h.proxy, h.proxy ? "شغال" : "واقف");
+  setDot("#dot-h-br", "#txt-h-br", h.bridge, h.bridge ? "شغال" : "واقف");
+  setDot("#dot-h-tn", "#txt-h-tn", h.tunnel, h.tunnel ? "شغال" : "واقف");
+  const last = $("#health-last");
+  if (last) last.textContent = "آخر فحص: " + fmtHealthTime(h.at) + " — " + (h.ok ? "كل حاجة شغالة ✅" : "فيه حاجة واقفة ⚠️") + (h.full ? " (فحص كامل)" : "");
+}
+async function loadHealth() {
+  try { renderHealth(await api("/api/health")); } catch (e) { /* silent */ }
+}
+/* ---------- server key status: booleans only, the value never appears ---------- */
+let keyHideTimer = null;
+function hideKeyValue() {
+  const w = $("#key-value-wrap"); if (w) w.style.display = "none";
+  const v = $("#key-value"); if (v) v.textContent = "";
+  if (keyHideTimer) { clearTimeout(keyHideTimer); keyHideTimer = null; }
+}
+async function loadKeyStatus() {
+  try {
+    const d = await api("/api/key/status");
+    const el = $("#srv-key-status");
+    if (!el) return;
+    if (d.verified) { el.textContent = "محفوظ وشغال ✅ — التطبيق متصل بيه"; el.className = "pill"; }
+    else if (d.stored) { el.textContent = "محفوظ — بس مش متأكد إنه شغال ⚠️"; el.className = "pill gold"; }
+    else { el.textContent = "غير محفوظ ⚠️"; el.className = "pill red"; }
+    $("#key-set-wrap").style.display = d.passwordSet ? "none" : "";
+    $("#key-change-wrap").style.display = d.passwordSet ? "" : "none";
+    $("#key-reveal-wrap").style.display = d.passwordSet ? "" : "none";
+    if (!d.passwordSet) hideKeyValue();
+    if (!d.passwordSet) hideLoginData();
+  } catch (e) { /* silent */ }
+}
+async function setKeyPassword() {
+  const pw = $("#key-pw-new").value;
+  if (pw.length < 8) { toast("كلمة السر لازم 8 أحرف على الأقل"); return; }
+  try {
+    const d = await api("/api/key/set-password", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ password: pw }) });
+    if (d.ok) { toast("تم تعيين كلمة السر ✅"); $("#key-pw-new").value = ""; loadKeyStatus(); }
+    else toast("تعذّر تعيين كلمة السر");
+  } catch (e) { toast("تعذّر تعيين كلمة السر"); }
+}
+async function changeKeyPassword() {
+  const oldPw = $("#key-pw-old").value, nw = $("#key-pw-new2").value;
+  if (nw.length < 8) { toast("كلمة السر الجديدة لازم 8 أحرف على الأقل"); return; }
+  try {
+    const d = await api("/api/key/set-password", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ password: nw, oldPassword: oldPw }) });
+    if (d.ok) { toast("تم تغيير كلمة السر ✅"); $("#key-pw-old").value = ""; $("#key-pw-new2").value = ""; }
+    else toast(d.error === "wrong-old-password" ? "كلمة السر القديمة غلط" : "تعذّر تغيير كلمة السر");
+  } catch (e) { toast("تعذّر تغيير كلمة السر"); }
+}
+async function revealKey() {
+  const pw = $("#key-pw").value;
+  if (!pw) { toast("اكتب كلمة السر الأول"); return; }
+  try {
+    const d = await api("/api/key/reveal", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ password: pw }) });
+    if (d.ok && d.token) {
+      $("#key-value").textContent = d.token;
+      $("#key-value-wrap").style.display = "";
+      $("#key-pw").value = "";
+      if (keyHideTimer) clearTimeout(keyHideTimer);
+      keyHideTimer = setTimeout(hideKeyValue, 60000);
+    } else if (d.error === "locked") { toast("مقفول مؤقتًا — جرّب تاني بعد شوية"); }
+    else if (d.error === "no-password") { toast("عيّن كلمة سر الأول"); loadKeyStatus(); }
+    else toast("كلمة السر غلط");
+  } catch (e) { toast("تعذّر عرض المفتاح"); }
+}
+async function copyKey() {
+  const v = $("#key-value").textContent;
+  if (!v) return;
+  try { await navigator.clipboard.writeText(v); toast("اتنسخ ✅"); }
+  catch (e) { toast("تعذّر النسخ — انسخه يدويًا"); }
+}
+/* ---------- login data: same password + lockout as the key reveal ---------- */
+/* One password for both cards (set in the key card above). Nothing in this
+   card is visible without it; values auto-hide after 60 s, same as the key. */
+let loginHideTimer = null;
+function hideLoginData() {
+  const w = $("#login-value-wrap"); if (w) w.style.display = "none";
+  ["login-url", "login-token", "login-vnc"].forEach((id) => { const e = $(id); if (e) e.textContent = ""; });
+  if (loginHideTimer) { clearTimeout(loginHideTimer); loginHideTimer = null; }
+}
+async function revealLoginData() {
+  const pw = $("#login-pw").value;
+  if (!pw) { toast("اكتب كلمة السر الأول"); return; }
+  try {
+    const d = await api("/api/key/reveal-login-data", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ password: pw }) });
+    if (d.ok) {
+      $("#login-url").textContent = d.url || "";
+      $("#login-token").textContent = d.token || "";
+      $("#login-vnc").textContent = d.vnc_password || "";
+      $("#login-value-wrap").style.display = "";
+      $("#login-pw").value = "";
+      if (loginHideTimer) clearTimeout(loginHideTimer);
+      loginHideTimer = setTimeout(hideLoginData, 60000);
+    } else if (d.error === "locked") { toast("مقفول مؤقتًا — جرّب تاني بعد شوية"); }
+    else if (d.error === "no-password") { toast("عيّن كلمة سر الأول من بطاقة المفتاح"); loadKeyStatus(); }
+    else if (d.error === "desktop-not-ready") { toast("سطح المكتب لسه بيتجهز — جرّب تاني بعد شوية"); }
+    else toast("كلمة السر غلط");
+  } catch (e) { toast("تعذّر عرض بيانات الدخول"); }
+}
+async function copyLoginData() {
+  const parts = [$("#login-url").textContent, $("#login-token").textContent, $("#login-vnc").textContent].filter(Boolean);
+  if (!parts.length) return;
+  try { await navigator.clipboard.writeText(parts.join("\n")); toast("اتنسخ ✅"); }
+  catch (e) { toast("تعذّر النسخ — انسخه يدويًا"); }
+}
+/* ---------- desktop: noVNC in the VM screen, next to the terminal ---------- */
+/* The terminal above is untouched. The desktop loads in an iframe from the
+   bridge (token-authenticated static files); its WebSocket uses a one-time
+   ticket from /api/desktop/ticket, so no secret ever sits in a URL the
+   user can see. The VNC password is typed into noVNC's own prompt — it
+   comes from the login-data card above. */
+let desktopTicket = null, desktopWasRunning = false;
+async function loadDesktop() {
+  try {
+    const d = await api("/api/desktop/status");
+    const el = $("#desktop-status");
+    if (!el) return;
+    if (d.running) {
+      el.innerHTML = '<span class="pill">شغال ✅ — 1280×800</span>';
+      $("#desktop-wrap").style.display = "";
+      $("#desktop-hint").style.display = "none";
+      if (!desktopWasRunning) { desktopTicket = null; await openDesktop(); }
+      desktopWasRunning = true;
+    } else {
+      el.innerHTML = '<span class="pill red">واقف ⚠️</span>';
+      $("#desktop-wrap").style.display = "none";
+      $("#desktop-hint").style.display = "";
+      desktopWasRunning = false;
+    }
+  } catch (e) { /* silent */ }
+}
+async function openDesktop() {
+  try {
+    const d = await api("/api/desktop/ticket", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" });
+    if (!d.ok || !d.ticket) return;
+    desktopTicket = d.ticket;
+    // The VNC password is supplied to noVNC so the desktop opens
+    // directly (it used to stall at a password prompt, and the
+    // no-password retries blacklisted 127.0.0.1 in Xvnc). The password
+    // never appears in any log: the bridge logs method + path only.
+    const pw = d.vnc_password ? "&password=" + encodeURIComponent(d.vnc_password) : "";
+    $("#desktop-frame").src = "/desktop/vnc.html?autoconnect=1&resize=scale&path=desktop/ws/" + d.ticket + pw;
+  } catch (e) { /* silent */ }
+}
+async function restartDesktop() {
+  if (!confirm("إعادة تشغيل سطح المكتب هتقطع الاتصال الحالي بيه لثواني. متأكد؟")) return;
+  try {
+    await api("/api/desktop/restart", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" });
+    toast("بيتم إعادة تشغيل سطح المكتب…");
+    desktopTicket = null; desktopWasRunning = false;
+    const f = $("#desktop-frame"); if (f) f.src = "about:blank";
+    setTimeout(loadDesktop, 8000);
+  } catch (e) { toast("تعذّر إعادة تشغيل سطح المكتب"); }
+}
+function toggleDesktopFull() {
+  const f = $("#desktop-frame"); if (!f) return;
+  const big = f.style.height === "85vh";
+  f.style.height = big ? "480px" : "85vh";
+  if (!big) f.scrollIntoView();
+}
+/* ---------- terminal: direct bash on the server ---------- */
+let termHistory = [], termHistIdx = -1;
+function termSetCwd(cwd) {
+  const el = $("#term-cwd");
+  if (el && cwd) el.textContent = cwd.replace(/^\/home\/hatch/, "~");
+}
+async function runTerminal() {
+  const input = $("#term-input"), out = $("#term-out");
+  if (!input || !out) return;
+  const cmd = input.value.trim();
+  if (!cmd) return;
+  termHistory.push(cmd);
+  if (termHistory.length > 50) termHistory.shift();
+  termHistIdx = termHistory.length;
+  out.textContent += (out.textContent.trim() === "…" ? "" : "\n") + "$ " + cmd + "\n";
+  out.scrollTop = out.scrollHeight;
+  input.value = "";
+  try {
+    const d = await api("/api/terminal", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ command: cmd }) });
+    if (d.ok) out.textContent += (d.output || "") + `\n[exit ${d.exit_code}]`;
+    else out.textContent += "خطأ: " + (d.error || "تعذّر تنفيذ الأمر");
+    if (d.cwd) termSetCwd(d.cwd);
+  } catch (e) { out.textContent += "تعذّر تنفيذ الأمر"; }
+  out.scrollTop = out.scrollHeight;
+  input.focus();
+}
+function termHistoryNav(dir) {
+  const input = $("#term-input");
+  if (!input || !termHistory.length) return;
+  termHistIdx = Math.max(0, Math.min(termHistory.length, termHistIdx + dir));
+  input.value = termHistIdx < termHistory.length ? termHistory[termHistIdx] : "";
+}
+/* ---------- VM screen: live server state ---------- */
+function fmtUptime(sec) {
+  if (sec == null) return "—";
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  if (d > 0) return `${d} يوم ${h} ساعة`;
+  if (h > 0) return `${h} ساعة ${m} دقيقة`;
+  return `${m} دقيقة`;
+}
+function fmtMb(mb) {
+  if (mb == null) return "—";
+  return mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : mb + " MB";
+}
+async function loadVm() {
+  try {
+    const d = await api("/api/vm");
+    lastVmData = d; lastVmAt = Date.now();
+    $("#vm-cpu").textContent = d.cpu_load_1m != null
+      ? `${d.cpu_load_1m.toFixed(2)} / ${d.cpu_load_5m.toFixed(2)} / ${d.cpu_load_15m.toFixed(2)}` : "—";
+    $("#vm-mem").textContent = d.mem_used_mb != null
+      ? `${fmtMb(d.mem_used_mb)} من ${fmtMb(d.mem_total_mb)}` : "—";
+    $("#vm-disk").textContent = d.disk_free_mb != null
+      ? `${fmtMb(d.disk_free_mb)} فاضي من ${fmtMb(d.disk_total_mb)}` : "—";
+    $("#vm-uptime").textContent = fmtUptime(d.uptime_seconds);
+    $("#vm-procs").innerHTML = (d.processes || []).map((p) => {
+      const det = p.status === "running"
+        ? [p.pid ? "PID " + p.pid : "", p.uptime_seconds != null ? "منذ " + fmtUptime(p.uptime_seconds) : ""].filter(Boolean).join(" • ")
+        : "واقف";
+      return `<div class="kv"><span class="k"><span class="dot${p.status === "running" ? "" : " off"}"></span> ${esc(p.name)}</span><span class="v">${esc(det)}</span></div>`;
+    }).join("");
+    $("#vm-pointer").textContent = d.pointer && d.pointer.url
+      ? `العنوان: ${d.pointer.url}${d.pointer.updated_utc ? " · آخر تحديث " + d.pointer.updated_utc : ""}` : "العنوان: —";
+    const or = d.openrouter || {};
+    $("#vm-or").textContent = or.requests_used != null
+      ? `OpenRouter: ${or.requests_used} / ${or.requests_limit} طلب اليوم — بيتجدد ${or.reset_at || ""}` : "OpenRouter: —";
+    $("#vm-logs").textContent = (d.recent_logs || []).length
+      ? d.recent_logs.map((l) => `[${l.source}]${l.time ? " " + l.time : ""} ${l.line}`).join("\n") : "لا يوجد سجلات بعد.";
+    $("#vm-logs").scrollTo({top: $("#vm-logs").scrollHeight, behavior: "smooth"});
+    $("#vm-last").textContent = "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+    loadDesktop();
+  } catch (e) { /* silent */ }
+}
+/* ---------- OpenClaw control: channels + config status ---------- */
+/* Read-only, from the same /api/status + /api/usage + /api/vm data the
+   app already fetches. No token/key value is ever rendered, and the raw
+   config file is never shown — only model names, channel states, uptimes. */
+async function loadOpenClaw() {
+  try {
+    // Reuse the fresh results loadStatus/loadUsage/loadVm already fetched
+    // instead of hitting the same endpoints again (3 round trips saved
+    // per control-screen refresh cycle).
+    const now = Date.now();
+    const needSt = !(statusData && now - lastStatusAt < 35000);
+    const needUs = !(usage && now - lastUsageAt < 35000);
+    const needVm = !(lastVmData && now - lastVmAt < 35000);
+    const [st, us, vm] = await Promise.all([
+      needSt ? api("/api/status") : Promise.resolve(statusData),
+      needUs ? api("/api/usage") : Promise.resolve(usage),
+      needVm ? api("/api/vm") : Promise.resolve(lastVmData),
+    ]);
+    if (needSt) { statusData = st; lastStatusAt = Date.now(); }
+    if (needUs) { usage = us; lastUsageAt = Date.now(); }
+    if (needVm) { lastVmData = vm; lastVmAt = Date.now(); }
+    renderOcChannels(st);
+    renderOcConfig(st, us, vm);
+  } catch (e) { /* silent */ }
+}
+function renderOcChannels(st) {
+  const el = $("#oc-channels");
+  if (!el) return;
+  const ch = (st && st.channels) || {};
+  const tg = ch.telegram || {};
+  const dc = ch.discord || {};
+  const wa = ch.whatsapp || {};
+  const waLinked = !!((st && st.qr && st.qr.linked) || wa.linked);
+  const tgBot = (tg.probe && tg.probe.bot && tg.probe.bot.username) ||
+    (tg.probe && tg.probe.botInfo && tg.probe.botInfo.username) || "";
+  const tgState = tg.connected ? "متصل ✅" : (tg.configured ? "متهيأ — مش متصل ⚠️" : "غير متهيأ");
+  const tgDetail = [tgBot ? "@" + tgBot : "", tg.mode ? "وضع: " + tg.mode : ""].filter(Boolean).join(" · ");
+  const waState = waLinked ? "مربوط ✅" : "مش مربوط";
+  const dcState = dc.configured ? (dc.connected ? "متصل ✅" : "متهيأ — مش متصل ⚠️") : "غير متهيأ — التوكن لسه متلصقش";
+  el.innerHTML =
+    `<div class="kv"><span class="k">تيليجرام${tgDetail ? " · " + esc(tgDetail) : ""}</span><span class="v">${esc(tgState)}</span></div>` +
+    `<div class="kv"><span class="k">واتساب مباشر</span><span class="v">${esc(waState)}${waLinked ? "" : ` <button class="btn ghost" id="btn-oc-qr">📷 بدء الربط (QR)</button>`}</span></div>` +
+    `<div class="kv"><span class="k">ديسكورد</span><span class="v">${esc(dcState)}</span></div>`;
+  const b = $("#btn-oc-qr");
+  if (b) b.addEventListener("click", startQr);
+}
+function renderOcConfig(st, us, vm) {
+  const el = $("#oc-config");
+  if (!el) return;
+  const ch = (st && st.channels) || {};
+  const enabled = [];
+  if (ch.telegram && ch.telegram.configured) enabled.push("تيليجرام");
+  if (ch.whatsapp && ch.whatsapp.configured) enabled.push("واتساب");
+  if (ch.discord && ch.discord.configured) enabled.push("ديسكورد");
+  const up = {};
+  ((vm && vm.processes) || []).forEach((p) => { up[p.name] = p.uptime_seconds; });
+  const upLine = ["البوابة", "الوسيط", "الجسر"].map((n) =>
+    `${n}: ${up[n] != null ? fmtUptime(up[n]) : "—"}`).join(" · ");
+  el.innerHTML =
+    `<div class="kv"><span class="k">الموديل الحالي</span><span class="v">${esc((us && us.currentPrimary) || "—")}</span></div>` +
+    `<div class="kv"><span class="k">الاحتياطي</span><span class="v">${esc(((us && us.currentFallbacks) || []).join("، ") || "—")}</span></div>` +
+    `<div class="kv"><span class="k">القنوات المفعّلة</span><span class="v">${esc(enabled.join("، ") || "—")}</span></div>` +
+    `<div class="kv"><span class="k">شغالين من</span><span class="v">${esc(upLine)}</span></div>`;
+}
+async function checkHealthNow() {
+  const btn = $("#btn-health-check");
+  try {
+    if (btn) btn.disabled = true;
+    const d = await api("/api/health/check", { method: "POST" });
+    renderHealth(d);
+    toast(d.ok ? "الفحص تم — كل حاجة شغالة ✅" : "الفحص تم — فيه حاجة واقفة ⚠️");
+  } catch (e) { toast("تعذّر تنفيذ الفحص"); }
+  if (btn) btn.disabled = false;
+}
+let lastQrMtime = null;
+let autoQrTried = false;
+function renderQr(qr) {
+  if (!qr) return;
+  const state = $("#qr-state"), img = $("#qr-img"), hint = $("#qr-hint");
+  if (qr.linked) {
+    state.textContent = "✅ مربوط — واتساب متصل مباشرة"; state.className = "pill";
+    img.style.display = "none"; hint.textContent = "";
+    lastQrMtime = null; autoQrTried = false;
+  } else if (qr.running) {
+    state.textContent = "⏳ كود شغال — امسح بسرعة"; state.className = "pill gold";
+    img.style.display = "block";
+    // Swap the image only the moment the server QR changes (pngMtime),
+    // so the screen tracks the source QR second by second without flicker.
+    if (qr.pngMtime != null && qr.pngMtime !== lastQrMtime) {
+      img.src = "/api/qr/image?t=" + qr.pngMtime;
+      lastQrMtime = qr.pngMtime;
+    }
+    hint.textContent = qr.qrAgeSec != null ? `عمر الكود الحالي: ${qr.qrAgeSec} ثانية (بيتجدد كل ~٢٠ ثانية)` : "";
+    if (qr.qrAgeSec != null && qr.qrAgeSec < 60) autoQrTried = false;
+  } else {
+    // Not running: keep the last QR visible (never a blank screen) but
+    // mark it expired, and try ONE automatic restart per stale episode.
+    state.textContent = "الكود انتهى"; state.className = "pill grey";
+    if (qr.pngMtime != null) {
+      img.style.display = "block";
+      if (qr.pngMtime !== lastQrMtime) { img.src = "/api/qr/image?t=" + qr.pngMtime; lastQrMtime = qr.pngMtime; }
+      hint.textContent = qr.qrAgeSec != null ? `الكود ده عمره ${qr.qrAgeSec} ثانية — منتهي. ${autoQrTried ? "دوس «كود QR جديد»." : "بيولّد كود جديد…"}` : "دوس «كود QR جديد».";
+    } else {
+      img.style.display = "none"; hint.textContent = "دوس «كود QR جديد» وابدأ الربط.";
+    }
+    if (!autoQrTried && qr.qrAgeSec != null && qr.qrAgeSec > 75) {
+      autoQrTried = true;
+      api("/api/server", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ command: "qr" }) }).catch(() => {});
+    }
+  }
+}
+async function serverCmd(cmd, confirmMsg) {
+  if (confirmMsg && !confirm(confirmMsg)) return;
+  try {
+    const d = await api("/api/server", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ command: cmd }) });
+    toast(d.result || "تم إرسال الأمر");
+    setTimeout(loadStatus, 3000);
+  } catch (e) { toast("تعذّر تنفيذ الأمر"); }
+}
+/* ---------- VM manual controls: one component at a time ---------- */
+/* Same /api/server + executor path as the whole-server buttons, only the
+   command word differs. restart-bridge / restart-tunnel kill the very
+   connection this call rides on, so a failed fetch there means the
+   command was sent and the component is restarting — not an error. */
+async function vmComponentCmd(cmd, confirmMsg) {
+  if (confirmMsg && !confirm(confirmMsg)) return;
+  const disconnecting = (cmd === "restart-bridge" || cmd === "restart-tunnel");
+  try {
+    const d = await api("/api/server", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ command: cmd }) });
+    if (d.ok) toast(d.result || "تم إرسال الأمر");
+    else toast(d.error === "command-pending" ? "فيه أمر لسه متنفذش — استنى شوية وحاول تاني" : "تعذّر تنفيذ الأمر");
+  } catch (e) {
+    if (disconnecting) toast("تم الإرسال — بيعيد التشغيل، التطبيق هيعيد الاتصال لوحده");
+    else toast("تعذّر تنفيذ الأمر");
+  }
+  setTimeout(() => { loadVm(); loadOpenClaw(); }, 5000);
+  setTimeout(() => { loadVm(); loadOpenClaw(); loadStatus(); }, 20000);
+  if (!disconnecting) setTimeout(loadStatus, 3000);
+}
+async function startQr() {
+  try {
+    const d = await api("/api/qr/start", { method: "POST" });
+    toast(d.result || "بدأ توليد الكود — أول كود بعد ~٦٠ ثانية");
+    setTimeout(loadStatus, 5000);
+  } catch (e) { toast("تعذّر بدء الكود"); }
+}
+let currentLog = "gateway";
+async function loadLogs() {
+  try {
+    const d = await api("/api/logs");
+    const tabs = $("#log-tabs");
+    const names = { gateway: "البوابة", proxy: "الوسيط", watchdog: "الحارس", control: "التحكم" };
+    tabs.innerHTML = Object.keys(names).map((k) =>
+      `<button data-log="${k}" class="${k === currentLog ? "on" : ""}">${names[k]}</button>`).join("");
+    tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { currentLog = b.getAttribute("data-log"); loadLogs(); }));
+    const lines = (d.logs && d.logs[currentLog]) || [];
+    $("#log-box").textContent = lines.length ? lines.join("\n") : "لا يوجد سجلات بعد.";
+    $("#log-box").scrollTo({top: $("#log-box").scrollHeight, behavior: "smooth"});
+  } catch (e) { /* silent */ }
+}
+
+/* ---------- settings: OpenRouter key ---------- */
+/* The key is visible in the field on the user's own phone and kept in a
+   local copy there (localStorage). The server never sends it back. */
+const OR_KEY_LS = "museclaw.openrouterKey";
+function renderOrKeyStatus(d) {
+  const el = $("#or-key-status");
+  const hasLocal = !!localStorage.getItem(OR_KEY_LS);
+  if (d.active) {
+    el.textContent = "المفتاح مفعّل ✅ — المحادثة تستخدمه الآن";
+    el.className = "pill";
+  } else if (d.saved) {
+    el.textContent = "مفتاح محفوظ على السيرفر — اضغط «تطبيق» لتفعيله";
+    el.className = "pill gold";
+  } else if (hasLocal) {
+    el.textContent = "المفتاح محفوظ على هذا الهاتف فقط — اضغط «تطبيق» لحفظه وتفعيله";
+    el.className = "pill gold";
+  } else {
+    el.textContent = "لا يوجد مفتاح محفوظ بعد";
+    el.className = "pill grey";
+  }
+}
+async function loadOrKeyStatus() {
+  try { renderOrKeyStatus(await api("/api/settings/openrouter-key")); }
+  catch (e) { /* silent */ }
+}
+async function applyOrKey() {
+  const key = $("#or-key-input").value.trim();
+  if (!key) { toast("اكتب المفتاح الأول"); return; }
+  const btn = $("#btn-or-apply");
+  btn.disabled = true; btn.textContent = "جارٍ التطبيق…";
+  try {
+    const d = await api("/api/settings/openrouter-key", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ key }),
+    });
+    localStorage.setItem(OR_KEY_LS, key);
+    if (d.probe === "quota") toast("تم تطبيق المفتاح ✅ — لكن حصته اليومية مستنفدة");
+    else toast("تم تطبيق المفتاح ✅ — المحادثة تستخدمه الآن");
+    renderOrKeyStatus({ saved: true, active: true });
+    loadUsage(); loadAccount(true); loadFullModels().catch(() => {});
+  } catch (e) {
+    const msg = e.message === "invalid-key" ? "المفتاح غير صالح — تأكد منه وحاول مجددًا"
+      : e.message === "validation-unavailable" ? "تعذّر التحقق من المفتاح — تحقق من الاتصال وحاول مجددًا"
+      : e.message === "store-failed" ? "تعذّر حفظ المفتاح — حاول مجددًا"
+      : e.message === "bad-key" ? "صيغة المفتاح غير صحيحة — لازم يبدأ بـ sk-or-"
+      : "تعذّر تطبيق المفتاح — حاول مجددًا";
+    toast(msg);
+    loadOrKeyStatus();
+  } finally { btn.disabled = false; btn.textContent = "تطبيق المفتاح"; }
+}
+
+/* ---------- navigation drawer (menu) ---------- */
+/* Opens from the app-bar menu button. Back (system/WebView) closes it
+   first: opening pushes a history entry, and closing via the UI goes back
+   one entry so the stack stays clean. */
+let drawerOpen = false, drawerPushed = false;
+function markDrawerNav() {
+  const cur = (document.querySelector(".view.active") || {}).id || "view-chat";
+  document.querySelectorAll(".drawer-nav button").forEach((b) => {
+    b.classList.toggle("on", b.getAttribute("data-view") === cur);
+  });
+}
+function openDrawer() {
+  drawerOpen = true; drawerPushed = false;
+  $("#drawer").classList.add("open");
+  $("#drawer-back").classList.add("show");
+  markDrawerNav();
+  loadStatus();
+  try { history.pushState({ drawer: 1 }, ""); drawerPushed = true; } catch (e) { /* no history */ }
+}
+function closeDrawer(viaHistory) {
+  if (!drawerOpen) return;
+  drawerOpen = false;
+  $("#drawer").classList.remove("open");
+  $("#drawer-back").classList.remove("show");
+  if (!viaHistory && drawerPushed) { drawerPushed = false; history.back(); }
+}
+window.addEventListener("popstate", () => {
+  if (drawerOpen) { drawerPushed = false; closeDrawer(true); }
+});
+
+/* ---------- pull-to-refresh guard (native SwipeRefreshLayout) ---------- */
+/* The WebView page is fixed-height (100dvh, overflow hidden), so Android
+   cannot tell when the inner chat/view is scrolled: without this, a
+   downward drag inside a scrolled chat is stolen as pull-to-refresh (and
+   reloads the whole page). The native side reads this flag through
+   window.MuseClawScroll and only allows the refresh gesture when the
+   visible scroller is at the very top. Inert when the interface is
+   absent (plain browser). */
+let scrollReportQueued = false;
+function reportScrollTop() {
+  if (scrollReportQueued) return;
+  scrollReportQueued = true;
+  requestAnimationFrame(() => {
+    scrollReportQueued = false;
+    try {
+      if (!window.MuseClawScroll || !window.MuseClawScroll.setAtTop) return;
+      const view = document.querySelector(".view.active");
+      const scroller = (view && view.id === "view-chat") ? $("#messages") : view;
+      window.MuseClawScroll.setAtTop(!scroller || scroller.scrollTop <= 0);
+    } catch (e) { /* no bridge */ }
+  });
+}
+$("#messages").addEventListener("scroll", reportScrollTop, { passive: true });
+document.querySelectorAll(".view").forEach((v) =>
+  v.addEventListener("scroll", reportScrollTop, { passive: true }));
+
+/* ---------- chat navigation bar (v1.3.13): floating jump-to-latest +
+   jump-to-oldest in the agent bar. The button appears only when the
+   user scrolled up away from the latest message; tapping it scrolls
+   smoothly to the bottom. Follow-scroll on new messages stays instant
+   (renderMessages) so it never fights the user's finger. */
+function updateJumpBtn() {
+  const box = $("#messages"); const btn = $("#btn-jump-bottom");
+  if (!box || !btn) return;
+  const away = box.scrollHeight - box.scrollTop - box.clientHeight;
+  btn.classList.toggle("show", away > 300);
+}
+$("#messages").addEventListener("scroll", () => { requestAnimationFrame(updateJumpBtn); }, { passive: true });
+$("#btn-jump-bottom").addEventListener("click", () => { const box = $("#messages"); if (box) box.scrollTo({top: box.scrollHeight, behavior: "smooth"}); });
+$("#btn-jump-top").addEventListener("click", () => { const box = $("#messages"); if (box) box.scrollTo({top: 0, behavior: "smooth"}); });
+
+/* ---------- tabs / wiring ---------- */
+function switchTab(name) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  $("#view-" + name).classList.add("active");
+  $("#tab-chat").classList.toggle("on", name === "chat");
+  $("#tab-control").classList.toggle("on", name === "control");
+  $("#tab-settings").classList.toggle("on", name === "settings");
+  markDrawerNav();
+  if (name !== "control") hideKeyValue();
+  if (name !== "control") hideLoginData();
+  if (name === "chat") loadMessages();
+  if (name === "control") { loadStatus(); loadLogs(); loadVm(); loadOpenClaw(); }
+  if (name === "settings") { loadOrKeyStatus(); }
+  reportScrollTop();
+}
+$("#tab-chat").addEventListener("click", () => switchTab("chat"));
+$("#tab-control").addEventListener("click", () => switchTab("control"));
+$("#tab-settings").addEventListener("click", () => switchTab("settings"));
+$("#btn-menu").addEventListener("click", openDrawer);
+$("#btn-line-local").addEventListener("click", () => setLine("local"));
+$("#btn-line-or").addEventListener("click", () => setLine("openrouter"));
+$("#drawer-close").addEventListener("click", () => closeDrawer());
+$("#drawer-back").addEventListener("click", () => closeDrawer());
+document.querySelectorAll(".drawer-nav button").forEach((b) => {
+  b.addEventListener("click", () => {
+    const tab = b.getAttribute("data-tab");
+    closeDrawer();
+    if (tab) switchTab(tab);
+  });
+});
+$("#btn-or-apply").addEventListener("click", applyOrKey);
+$("#or-key-input").addEventListener("keydown", (e) => { if (e.key === "Enter") applyOrKey(); });
+$("#btn-or-clear-local").addEventListener("click", () => {
+  localStorage.removeItem(OR_KEY_LS);
+  $("#or-key-input").value = "";
+  toast("تم مسح المفتاح من هذا الهاتف");
+  loadOrKeyStatus();
+});
+$("#btn-or-remove").addEventListener("click", async () => {
+  if (!window.confirm("إزالة المفتاح من السيرفر؟ هترجع المحادثة للمفتاح الحالي.")) return;
+  try {
+    await api("/api/settings/openrouter-key/remove", { method: "POST" });
+    localStorage.removeItem(OR_KEY_LS);
+    $("#or-key-input").value = "";
+    toast("تمت إزالة المفتاح");
+  } catch (e) { toast("تعذّرت الإزالة — حاول مجددًا"); }
+  loadOrKeyStatus(); loadUsage(); loadAccount(true);
+});
+$("#btn-send").addEventListener("click", sendText);
+$("#btn-clear-chat").addEventListener("click", clearChatDisplay);
+$("#btn-convs").addEventListener("click", () => { const p = $("#conv-panel"); p.classList.toggle("show"); if (p.classList.contains("show")) renderConvList(); });
+$("#btn-reply-cancel").addEventListener("click", clearReplyTarget);
+$("#input").addEventListener("keydown", (e) => {
+  const listOpen = $("#mention-list") && $("#mention-list").style.display !== "none";
+  if (listOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault();
+    const items = document.querySelectorAll("#mention-list .mi");
+    if (!items.length) return;
+    mentionSel = e.key === "ArrowDown" ? (mentionSel + 1) % items.length : (mentionSel - 1 + items.length) % items.length;
+    mentionRender();
+    return;
+  }
+  if (listOpen && e.key === "Escape") { e.preventDefault(); mentionClose(); return; }
+  if (e.key === "Enter" && !e.shiftKey) {
+    if (listOpen && mentionSel >= 0) {
+      e.preventDefault();
+      const el = document.querySelectorAll("#mention-list .mi")[mentionSel];
+      if (el) mentionPick(el.dataset.id);
+      return;
+    }
+    e.preventDefault(); sendText();
+  }
+});
+$("#input").addEventListener("input", () => { autoGrow(); mentionRender(); });
+$("#btn-attach").addEventListener("click", () => $("#file-input").click());
+bindMicButton();
+bindRecReview();
+$("#file-input").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const d = await uploadFile(file, "");
+    toast("تم إرسال " + file.name);
+    loadMessages();
+  }
+  catch (err) { toast("تعذّر رفع الملف: " + err.message); }
+});
+$("#btn-model").addEventListener("click", openModelPicker);
+$("#btn-models").addEventListener("click", openModelPicker);
+$("#btn-autoswitch").addEventListener("click", activateAutoSwitch);
+$("#btn-qr").addEventListener("click", startQr);
+$("#btn-restart").addEventListener("click", () => serverCmd("restart"));
+$("#btn-start").addEventListener("click", () => serverCmd("start"));
+$("#btn-stop").addEventListener("click", () => serverCmd("stop", "إيقاف السيرفر يوقف muse_Hermes على واتساب وتيليجرام. متأكد؟"));
+$("#btn-health-check").addEventListener("click", checkHealthNow);
+$("#btn-key-set").addEventListener("click", setKeyPassword);
+$("#btn-key-change").addEventListener("click", changeKeyPassword);
+$("#btn-key-show").addEventListener("click", revealKey);
+$("#btn-key-copy").addEventListener("click", copyKey);
+$("#btn-key-hide").addEventListener("click", hideKeyValue);
+$("#btn-login-show").addEventListener("click", revealLoginData);
+$("#btn-login-copy").addEventListener("click", copyLoginData);
+$("#btn-login-hide").addEventListener("click", hideLoginData);
+$("#btn-desktop-full").addEventListener("click", toggleDesktopFull);
+$("#btn-desktop-restart").addEventListener("click", restartDesktop);
+$("#login-pw").addEventListener("keydown", (e) => { if (e.key === "Enter") revealLoginData(); });
+$("#key-pw").addEventListener("keydown", (e) => { if (e.key === "Enter") revealKey(); });
+$("#key-pw-new").addEventListener("keydown", (e) => { if (e.key === "Enter") setKeyPassword(); });
+$("#btn-term-run").addEventListener("click", runTerminal);
+$("#term-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") runTerminal();
+  else if (e.key === "ArrowUp") { e.preventDefault(); termHistoryNav(-1); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); termHistoryNav(1); }
+});
+$("#btn-vm-refresh").addEventListener("click", loadVm);
+$("#btn-vm-restart-gw").addEventListener("click", () => vmComponentCmd("restart-gateway"));
+$("#btn-vm-stop-gw").addEventListener("click", () => vmComponentCmd("stop-gateway", "إيقاف البوابة يوقف muse_Hermes على كل القنوات. متأكد؟"));
+$("#btn-vm-start-gw").addEventListener("click", () => vmComponentCmd("start-gateway"));
+$("#btn-vm-restart-px").addEventListener("click", () => vmComponentCmd("restart-proxy"));
+$("#btn-vm-stop-px").addEventListener("click", () => vmComponentCmd("stop-proxy", "إيقاف الوسيط يوقف المحادثة والموديلات. متأكد؟"));
+$("#btn-vm-start-px").addEventListener("click", () => vmComponentCmd("start-proxy"));
+$("#btn-vm-restart-br").addEventListener("click", () => vmComponentCmd("restart-bridge", "إعادة تشغيل الجسر هتقطع اتصال التطبيق ~30 ثانية وبعدها هيرجع لوحده. متأكد؟"));
+$("#btn-vm-restart-tn").addEventListener("click", () => vmComponentCmd("restart-tunnel", "إعادة تشغيل النفق هتغيّر عنوان السيرفر — التطبيق هيعيد الاتصال لوحده خلال دقائق. متأكد؟"));
+$("#btn-oc-restart-gw").addEventListener("click", () => vmComponentCmd("restart-gateway"));
+$("#btn-oc-stop-gw").addEventListener("click", () => vmComponentCmd("stop-gateway", "إيقاف البوابة يوقف muse_Hermes على كل القنوات. متأكد؟"));
+$("#btn-oc-start-gw").addEventListener("click", () => vmComponentCmd("start-gateway"));
+$("#btn-oc-restart-px").addEventListener("click", () => vmComponentCmd("restart-proxy"));
+$("#btn-oc-stop-px").addEventListener("click", () => vmComponentCmd("stop-proxy", "إيقاف الوسيط يوقف المحادثة والموديلات. متأكد؟"));
+$("#btn-oc-start-px").addEventListener("click", () => vmComponentCmd("start-proxy"));
+$("#btn-oc-restart-br").addEventListener("click", () => vmComponentCmd("restart-bridge", "إعادة تشغيل الجسر هتقطع اتصال التطبيق ~30 ثانية وبعدها هيرجع لوحده. متأكد؟"));
+$("#btn-oc-restart-tn").addEventListener("click", () => vmComponentCmd("restart-tunnel", "إعادة تشغيل النفق هتغيّر عنوان السيرفر — التطبيق هيعيد الاتصال لوحده خلال دقائق. متأكد؟"));
+$("#btn-oc-models").addEventListener("click", openModelPicker);
+$("#btn-oc-autoswitch").addEventListener("click", activateAutoSwitch);
+$("#btn-oc-health").addEventListener("click", checkHealthNow);
+$("#btn-oc-logs").addEventListener("click", () => { switchTab("control"); setTimeout(() => { const el = $("#log-box"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 100); });
+$("#sheet-close").addEventListener("click", closeSheet);
+$("#sheet-back").addEventListener("click", (e) => { if (e.target.id === "sheet-back") closeSheet(); });
+$("#btn-image").addEventListener("click", () => {
+  const prompt = window.prompt("اوصف الصورة اللي عايز muse_Hermes يبعتها:");
+  if (!prompt || !prompt.trim()) return;
+  typingOn();
+  api("/api/bot-image", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ prompt: prompt.trim() }) })
+    .then(() => { toast("وصلت الصورة ✅"); loadMessages(); })
+    .catch(() => toast("تعذّر توليد الصورة — جرّب تاني"))
+    .finally(typingOff);
+});
+$("#gate-save").addEventListener("click", () => {
+  const v = $("#gate-token").value.trim();
+  if (!v) return;
+  token = v;
+  localStorage.setItem("claw_token", token);
+  hideGate();
+  boot();
+});
+$("#gate-token").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#gate-save").click(); });
+
+/* ---------- boot / polling ---------- */
+let qrPoll = null;
+function boot() {
+  markLineUI(); loadLocalModels().then(renderUsage); loadMessages(); loadUsage(); loadStatus(); loadFleetAgents();
+  const savedKey = localStorage.getItem(OR_KEY_LS);
+  if (savedKey) $("#or-key-input").value = savedKey;
+  loadOrKeyStatus();
+  // Max-speed mode (user order 2026-12-03): 5 s poll so replies that
+  // arrive while the chat is open show up sooner; data use is allowed.
+  setInterval(() => { if ($("#view-chat").classList.contains("active")) loadMessages(); }, 5000);
+  setInterval(loadUsage, 30000);
+  setInterval(() => { if ($("#view-control").classList.contains("active")) loadStatus(); }, 30000);
+  setInterval(() => { if ($("#view-control").classList.contains("active")) loadLogs(); }, 30000);
+  setInterval(() => { if ($("#view-control").classList.contains("active")) loadOpenClaw(); }, 30000);
+  setInterval(() => { if ($("#view-control").classList.contains("active")) loadVm(); }, 10000);
+  qrPoll = setInterval(() => {
+    if (!$("#view-control").classList.contains("active")) return;
+    api("/api/qr/status").then((d) => renderQr(d)).catch(() => {});
+  }, 1000);
+}
+if (!token) showGate(); else boot();
+
+/* ---------- v1.3.4: server-unavailable retry + @-mention picker ---------- */
+$("#srv-retry").addEventListener("click", () => { hideSrvDown(); loadMessages(); loadStatus(); });
+let fleetAgents = [];   // [{id, name}] from /api/agents (router + specialists)
+let mentionSel = -1;    // highlighted index in the open mention list
+async function loadFleetAgents() {
+  try { const d = await api("/api/agents"); fleetAgents = (d && d.agents) || []; }
+  catch (e) { fleetAgents = []; }
+}
+function mentionClose() { const l = $("#mention-list"); if (l) { l.style.display = "none"; l.innerHTML = ""; } mentionSel = -1; }
+function mentionQuery() {
+  const input = $("#input"); const pos = input.selectionStart || 0;
+  const before = input.value.slice(0, pos);
+  const m = before.match(/@([^\s@]*)$/);
+  return m ? { q: m[1].toLowerCase(), start: pos - m[0].length } : null;
+}
+function mentionRender() {
+  const q = mentionQuery(); const list = $("#mention-list");
+  if (!q || !fleetAgents.length) { mentionClose(); return; }
+  const hits = fleetAgents.filter(a => a.id.toLowerCase().includes(q.q) || (a.name || "").includes(q.q)).slice(0, 8);
+  if (!hits.length) { mentionClose(); return; }
+  if (mentionSel < 0 || mentionSel >= hits.length) mentionSel = 0;
+  list.innerHTML = hits.map((a, i) =>
+    `<div class="mi${i === mentionSel ? " sel" : ""}" data-id="${esc(a.id)}"><span class="mid">@${esc(a.id)}</span><span class="mname">${esc(a.name || "")}</span></div>`).join("");
+  list.style.display = "block";
+  list.querySelectorAll(".mi").forEach(el => el.addEventListener("mousedown", (e) => { e.preventDefault(); mentionPick(el.dataset.id); }));
+}
+function mentionPick(id) {
+  const input = $("#input"); const q = mentionQuery(); if (!q) { mentionClose(); return; }
+  const pos = input.selectionStart || 0;
+  input.value = input.value.slice(0, q.start) + "@" + id + " " + input.value.slice(pos);
+  input.focus(); mentionClose(); autoGrow();
+}
+</script>
+</body>
+</html>
