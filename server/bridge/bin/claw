@@ -1,0 +1,105 @@
+#!/bin/bash
+# claw — server-control helper for the app's embedded terminal (v1.2.0).
+# One-word commands go through the SAME executor protocol the app buttons
+# use (server-command.txt + server_control_executor.sh), so the terminal,
+# the VM screen and the OpenClaw card can never disagree about state.
+# Mutating commands run the executor DETACHED (setsid) — a gateway restart
+# takes ~40 s, longer than the terminal's 30 s reply window — and print
+# where to read the result (`claw result`). Only the words below are
+# accepted; anything else prints usage. No payments, no plan changes, no
+# destructive commands — the terminal denylist still applies on top.
+set -u
+BASE="$HOME/workspace/custom-connectors/custom.openclaw"
+CMD_FILE="$BASE/server-command.txt"
+RESULT_FILE="$BASE/server-command-result.txt"
+EXEC="$BASE/bin/server_control_executor.sh"
+DESK_DIR="$HOME/workspace/android-app/desktop"
+OC_HOME="$HOME/.openclaw"
+
+usage() {
+cat <<'EOF'
+claw — التحكم في السيرفر من التيرمينال
+  claw status              حالة الجيتواي والبروكسي والجسر والنفق
+  claw result              نتيجة آخر أمر اتبعت
+  claw logs [gateway|proxy|bridge|tunnel|control]   آخر 30 سطر من السجلات
+  claw restart             إعادة تشغيل السيرفر كله (جيتواي + بروكسي)
+  claw stop | claw start   إيقاف / تشغيل السيرفر كله
+  claw restart-gateway | claw stop-gateway | claw start-gateway
+  claw restart-proxy   | claw stop-proxy   | claw start-proxy
+  claw restart-bridge        إعادة تشغيل الجسر (التطبيق هينقطع ~10 ثواني ويرجع لوحده)
+  claw restart-tunnel        إعادة تشغيل النفق (برابط عام جديد)
+  claw restart-desktop       إعادة تشغيل سطح المكتب
+  claw qr                    بدء كود QR للواتساب
+ملاحظة: الأوامر بتتبعت وبتتنفذ في الخلفية — النتيجة بـ claw result.
+EOF
+}
+
+send() {
+  local cmd="$1"
+  if [ -s "$CMD_FILE" ]; then
+    echo "في أمر تاني شغال دلوقتي — استنى شوية وحاول تاني (claw result للنتيجة)."
+    return 1
+  fi
+  printf '%s' "$cmd" > "$CMD_FILE"
+  # Detached: survives the terminal call ending (executor can take ~60 s).
+  setsid bash "$EXEC" >> "$OC_HOME/server-control.log" 2>&1 < /dev/null &
+  echo "✅ الأمر اتبعت: $cmd — النتيجة: claw result"
+}
+
+status() {
+  local gw px br tn
+  pgrep -f "openclaw-gateway" >/dev/null 2>&1 && gw="شغال" || gw="واقف"
+  pgrep -f "openrouter_proxy.py" >/dev/null 2>&1 && px="شغال" || px="واقف"
+  pgrep -f "bridge/bridge.py" >/dev/null 2>&1 && br="شغال" || br="واقف"
+  pgrep -f "serveo" >/dev/null 2>&1 && tn="شغال" || tn="واقف"
+  echo "الجيتواي: $gw   البروكسي: $px   الجسر: $br   النفق: $tn"
+  [ -f "$OC_HOME/server-stopped" ] && echo "⚠️ السيرفر كله موقوف (claw start للتشغيل)"
+  [ -f "$OC_HOME/stopped-gateway" ] && echo "⚠️ الجيتواي موقوف (claw start-gateway للتشغيل)"
+  [ -f "$OC_HOME/stopped-proxy" ] && echo "⚠️ البروكسي موقوف (claw start-proxy للتشغيل)"
+  python3 -c "
+import json
+try:
+    c = json.load(open('$OC_HOME/openclaw.json'))
+    m = c.get('agents', {}).get('defaults', {}).get('model', {})
+    print('الموديل الحالي:', str(m.get('primary', '?')).replace('openrouter/', ''))
+    print('البدائل:', len(m.get('fallbacks', [])))
+except Exception as e:
+    print('الموديل: مش قادر أقرأ الإعدادات')
+" 2>/dev/null
+}
+
+logs() {
+  local comp="${1:-bridge}" f=""
+  case "$comp" in
+    gateway) f="$OC_HOME/gateway.log" ;;
+    proxy) f="$OC_HOME/proxy.log" ;;
+    bridge) f="$HOME/workspace/android-app/bridge/bridge.log" ;;
+    tunnel) f="$HOME/workspace/android-app/tunnel.log" ;;
+    control) f="$OC_HOME/server-control.log" ;;
+    watchdog) f="$OC_HOME/watchdog.log" ;;
+    *) echo "مكوّن مش معروف: $comp — جرّب: gateway proxy bridge tunnel control watchdog"; return 1 ;;
+  esac
+  [ -f "$f" ] || { echo "مفيش سجل لـ $comp لسه"; return 1; }
+  tail -30 "$f"
+}
+
+restart_desktop() {
+  bash "$DESK_DIR/desktop_supervisor.sh" stop >/dev/null 2>&1
+  sleep 2
+  nohup bash "$DESK_DIR/desktop_supervisor.sh" start >/dev/null 2>&1 < /dev/null &
+  echo "✅ إعادة تشغيل سطح المكتب اتبعتت — هيفتح تاني خلال دقيقة."
+}
+
+case "${1:-help}" in
+  help|--help|-h|"") usage ;;
+  status) status ;;
+  result) [ -f "$RESULT_FILE" ] && cat "$RESULT_FILE" || echo "مفيش نتيجة لسه" ;;
+  logs) logs "${2:-bridge}" ;;
+  stop|start|restart|restart-gateway|stop-gateway|start-gateway|restart-proxy|stop-proxy|start-proxy|restart-bridge|restart-tunnel|qr)
+    if [ "$1" = "restart-bridge" ]; then
+      echo "⚠️ الجسر هيتقفل دلوقتي ويرجع لوحده خلال ~10 ثواني — لو التيرمينال قال خطأ تجاهله."
+    fi
+    send "$1" ;;
+  restart-desktop) restart_desktop ;;
+  *) echo "أمر مش معروف: $1"; usage; exit 1 ;;
+esac
