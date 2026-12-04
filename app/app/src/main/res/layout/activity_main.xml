@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/swipe_refresh"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="#111B21">
+
+    <!-- Launch-time server status strip (always visible): the app verifies
+         the server is up on every launch and shows the live state here.
+         It sits ABOVE the WebView so the web UI below it is never covered. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+    <!-- v1.3.9: Muse AI look & feel — the status strip is a glowing
+         top capsule (rounded pill, centered). MainActivity.setServerStatus()
+         recolors it live with the connection state. -->
+    <TextView
+        android:id="@+id/server_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:gravity="center"
+        android:text="جارٍ الاتصال بالسيرفر…"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:background="@drawable/server_status_capsule" />
+
+    <!-- v1.3.9: OpenClaw client — top linear loading indicator, shown
+         while a page loads and hidden on completion (onProgressChanged).
+         It sits above the WebView so the web UI below is never covered. -->
+    <ProgressBar
+        android:id="@+id/loading_progress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:max="100"
+        android:progress="0"
+        android:progressTint="#008069"
+        android:progressBackgroundTint="#1F2C34"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <WebView
+            android:id="@+id/webview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#111B21" />
+
+        <LinearLayout
+            android:id="@+id/error_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="32dp"
+            android:visibility="gone"
+            android:background="#111B21">
+
+            <TextView
+                android:id="@+id/error_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="تعذّر الاتصال بالسيرفر"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/error_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="تحقق من اتصال الإنترنت ثم حاول مرة أخرى."
+                android:textColor="#8696A0"
+                android:textSize="15sp"
+                android:gravity="center" />
+
+            <Button
+                android:id="@+id/retry_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:paddingStart="32dp"
+                android:paddingEnd="32dp"
+                android:text="إعادة المحاولة"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#008069" />
+        </LinearLayout>
+
+        <!-- v1.3.9: floating call pill button — REAL live voice call.
+             Opens the call screen only after the server URL + token +
+             mic permission + /healthz reachability all check out;
+             a dead server shows a real error and never opens a fake
+             call screen. Floats above the web input bar. -->
+        <ImageButton
+            android:id="@+id/call_button"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="88dp"
+            android:background="@drawable/call_pill_bg"
+            android:src="@android:drawable/ic_menu_call"
+            android:contentDescription="@string/call_title"
+            android:scaleType="center" />
+    </FrameLayout>
+    </LinearLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
