@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.3.9: theme attributes the Material library references but that
+     are not defined by any AAR in manual_deps (the bundled drawerlayout
+     AAR ships no resources). Defined here so aapt2 link can resolve
+     Material's style references. -->
+<resources>
+    <attr name="drawerLayoutStyle" format="reference" />
+</resources>
