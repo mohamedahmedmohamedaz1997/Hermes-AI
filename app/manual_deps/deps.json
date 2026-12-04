@@ -1,0 +1,262 @@
+{
+  "androidx.activity:activity": {
+    "version": "1.7.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.activity__activity__1.7.0.aar"
+  },
+  "androidx.annotation:annotation": {
+    "version": "1.1.0",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.annotation__annotation__1.1.0.jar"
+  },
+  "androidx.annotation:annotation-experimental": {
+    "version": "1.4.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.annotation__annotation-experimental__1.4.0.aar"
+  },
+  "androidx.appcompat:appcompat": {
+    "version": "1.7.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.appcompat__appcompat__1.7.0.aar"
+  },
+  "androidx.appcompat:appcompat-resources": {
+    "version": "1.7.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.appcompat__appcompat-resources__1.7.0.aar"
+  },
+  "androidx.arch.core:core-common": {
+    "version": "2.2.0",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.arch.core__core-common__2.2.0.jar"
+  },
+  "androidx.arch.core:core-runtime": {
+    "version": "2.2.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.arch.core__core-runtime__2.2.0.aar"
+  },
+  "androidx.collection:collection": {
+    "version": "1.0.0",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.collection__collection__1.0.0.jar"
+  },
+  "androidx.concurrent:concurrent-futures": {
+    "version": "1.0.0",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.concurrent__concurrent-futures__1.0.0.jar"
+  },
+  "androidx.core:core": {
+    "version": "1.13.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.core__core__1.13.1.aar"
+  },
+  "androidx.core:core-ktx": {
+    "version": "1.13.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.core__core-ktx__1.13.1.aar"
+  },
+  "androidx.core:core-splashscreen": {
+    "version": "1.0.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.core__core-splashscreen__1.0.1.aar"
+  },
+  "androidx.cursoradapter:cursoradapter": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.cursoradapter__cursoradapter__1.0.0.aar"
+  },
+  "androidx.customview:customview": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.customview__customview__1.0.0.aar"
+  },
+  "androidx.drawerlayout:drawerlayout": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.drawerlayout__drawerlayout__1.0.0.aar"
+  },
+  "androidx.emoji2:emoji2": {
+    "version": "1.3.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.emoji2__emoji2__1.3.0.aar"
+  },
+  "androidx.emoji2:emoji2-views-helper": {
+    "version": "1.2.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.emoji2__emoji2-views-helper__1.2.0.aar"
+  },
+  "androidx.fragment:fragment": {
+    "version": "1.5.4",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.fragment__fragment__1.5.4.aar"
+  },
+  "androidx.interpolator:interpolator": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.interpolator__interpolator__1.0.0.aar"
+  },
+  "androidx.lifecycle:lifecycle-common": {
+    "version": "2.6.1",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-common__2.6.1.jar"
+  },
+  "androidx.lifecycle:lifecycle-livedata": {
+    "version": "2.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-livedata__2.0.0.aar"
+  },
+  "androidx.lifecycle:lifecycle-livedata-core": {
+    "version": "2.5.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-livedata-core__2.5.1.aar"
+  },
+  "androidx.lifecycle:lifecycle-process": {
+    "version": "2.4.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-process__2.4.1.aar"
+  },
+  "androidx.lifecycle:lifecycle-runtime": {
+    "version": "2.6.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-runtime__2.6.1.aar"
+  },
+  "androidx.lifecycle:lifecycle-viewmodel": {
+    "version": "2.6.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-viewmodel__2.6.1.aar"
+  },
+  "androidx.lifecycle:lifecycle-viewmodel-savedstate": {
+    "version": "2.6.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.lifecycle__lifecycle-viewmodel-savedstate__2.6.1.aar"
+  },
+  "androidx.loader:loader": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.loader__loader__1.0.0.aar"
+  },
+  "androidx.profileinstaller:profileinstaller": {
+    "version": "1.3.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.profileinstaller__profileinstaller__1.3.1.aar"
+  },
+  "androidx.resourceinspection:resourceinspection-annotation": {
+    "version": "1.0.1",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.resourceinspection__resourceinspection-annotation__1.0.1.jar"
+  },
+  "androidx.savedstate:savedstate": {
+    "version": "1.2.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.savedstate__savedstate__1.2.1.aar"
+  },
+  "androidx.startup:startup-runtime": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.startup__startup-runtime__1.0.0.aar"
+  },
+  "androidx.swiperefreshlayout:swiperefreshlayout": {
+    "version": "1.1.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.swiperefreshlayout__swiperefreshlayout__1.1.0.aar"
+  },
+  "androidx.tracing:tracing": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.tracing__tracing__1.0.0.aar"
+  },
+  "androidx.vectordrawable:vectordrawable": {
+    "version": "1.1.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.vectordrawable__vectordrawable__1.1.0.aar"
+  },
+  "androidx.vectordrawable:vectordrawable-animated": {
+    "version": "1.1.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.vectordrawable__vectordrawable-animated__1.1.0.aar"
+  },
+  "androidx.versionedparcelable:versionedparcelable": {
+    "version": "1.1.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.versionedparcelable__versionedparcelable__1.1.1.aar"
+  },
+  "androidx.viewpager:viewpager": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.viewpager__viewpager__1.0.0.aar"
+  },
+  "com.google.guava:listenablefuture": {
+    "version": "1.0",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/com.google.guava__listenablefuture__1.0.jar"
+  },
+  "org.jetbrains.kotlin:kotlin-stdlib-jdk7": {
+    "version": "1.6.21",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/org.jetbrains.kotlin__kotlin-stdlib-jdk7__1.6.21.jar"
+  },
+  "org.jetbrains.kotlin:kotlin-stdlib-jdk8": {
+    "version": "1.6.21",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/org.jetbrains.kotlin__kotlin-stdlib-jdk8__1.6.21.jar"
+  },
+  "org.jetbrains.kotlinx:kotlinx-coroutines-android": {
+    "version": "1.6.4",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/org.jetbrains.kotlinx__kotlinx-coroutines-android__1.6.4.jar"
+  },
+  "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm": {
+    "version": "1.6.4",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/org.jetbrains.kotlinx__kotlinx-coroutines-core-jvm__1.6.4.jar"
+  },
+  "com.google.android.material:material": {
+    "version": "1.12.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/com.google.android.material__material__1.12.0.aar"
+  },
+  "androidx.biometric:biometric": {
+    "version": "1.1.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.biometric__biometric__1.1.0.aar"
+  },
+  "androidx.cardview:cardview": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.cardview__cardview__1.0.0.aar"
+  },
+  "androidx.coordinatorlayout:coordinatorlayout": {
+    "version": "1.1.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.coordinatorlayout__coordinatorlayout__1.1.0.aar"
+  },
+  "androidx.constraintlayout:constraintlayout": {
+    "version": "2.0.1",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.constraintlayout__constraintlayout__2.0.1.aar"
+  },
+  "androidx.constraintlayout:constraintlayout-solver": {
+    "version": "2.0.1",
+    "type": "jar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.constraintlayout__constraintlayout-solver__2.0.1.jar"
+  },
+  "androidx.dynamicanimation:dynamicanimation": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.dynamicanimation__dynamicanimation__1.0.0.aar"
+  },
+  "androidx.recyclerview:recyclerview": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.recyclerview__recyclerview__1.0.0.aar"
+  },
+  "androidx.transition:transition": {
+    "version": "1.5.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.transition__transition__1.5.0.aar"
+  },
+  "androidx.viewpager2:viewpager2": {
+    "version": "1.0.0",
+    "type": "aar",
+    "file": "/home/hatch/workspace/android-app/apk/manual_deps/androidx.viewpager2__viewpager2__1.0.0.aar"
+  }
+}
