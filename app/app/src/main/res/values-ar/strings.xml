@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.3.9: OpenClaw client — Arabic strings (app texts, error messages,
+     server settings dialog). The app is Arabic-first; these match the
+     Arabic texts already shown in the UI. -->
+<resources>
+    <string name="app_name">muse_Hermes</string>
+    <string name="connecting">جارٍ الاتصال بالسيرفر…</string>
+    <string name="server_connected">متصل بالسيرفر</string>
+    <string name="server_settings_title">إعدادات السيرفر</string>
+    <string name="server_url_label">رابط السيرفر</string>
+    <string name="server_url_hint">https://77-216-195-91.nip.io:8444</string>
+    <string name="auth_token_label">رمز المصادقة (التوكن)</string>
+    <string name="auth_token_hint">الصق التوكن هنا (اختياري)</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <!-- v1.3.9: biometric lock, share target, app shortcuts. -->
+    <string name="biometric_lock_label">قفل بالبصمة / الوجه</string>
+    <string name="biometric_lock_hint">اطلب البصمة أو الوجه عند فتح التطبيق لحماية التوكن.</string>
+    <string name="biometric_prompt_subtitle">أكّد هويتك لفتح muse_Hermes</string>
+    <string name="share_ready_to_paste">تم نسخ النص — الصقه في المحادثة</string>
+    <string name="share_file_received">تم استلام الملف — أرفقه من داخل المحادثة</string>
+    <string name="new_chat">محادثة جديدة</string>
+    <string name="server_settings">إعدادات السيرفر</string>
+    <!-- v1.3.9: live voice call (real STT -> /api/chat -> TTS loop). -->
+    <string name="call_title">مكالمة صوتية</string>
+    <string name="call_connecting">جارٍ الاتصال…</string>
+    <string name="call_listening">استمع… تحدث الآن</string>
+    <string name="call_thinking">يفكر…</string>
+    <string name="call_speaking">الوكيل يتحدث…</string>
+    <string name="call_ended">انتهت المكالمة</string>
+    <string name="call_mute">كتم</string>
+    <string name="call_unmute">إلغاء الكتم</string>
+    <string name="call_speaker">مكبر الصوت</string>
+    <string name="call_speaker_on">سماعة الأذن</string>
+    <string name="call_end">إنهاء المكالمة</string>
+    <string name="call_error_no_server">تعذّر الاتصال بالسيرفر — تحقق من الرابط والتوكن</string>
+    <string name="call_error_mic">الميكروفون مطلوب للمكالمة — اسمح به من إعدادات التطبيق</string>
+    <string name="call_error_generic">تعذّرت المكالمة — جرّب تاني بعد شوية</string>
+    <string name="error_title">تعذّر الاتصال بالسيرفر</string>
+    <string name="error_subtitle">تحقق من اتصال الإنترنت ثم حاول مرة أخرى.</string>
+    <string name="retry">إعادة المحاولة</string>
+</resources>
