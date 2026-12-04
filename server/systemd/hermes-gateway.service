@@ -1,0 +1,30 @@
+[Unit]
+Description=Hermes Gateway (OpenClaw, profile hermes) — VPS
+After=network-online.target hermes-llama.service
+Wants=network-online.target hermes-llama.service
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root
+Environment=HOME=/root
+ExecStart=/root/workspace/muse-watchdog/vps-hermes-gateway-start.sh
+StandardOutput=append:/root/.openclaw-hermes/gateway.log
+StandardError=append:/root/.openclaw-hermes/gateway.log
+Restart=no
+RestartSec=3
+Nice=-20
+CPUWeight=10000
+IOWeight=10000
+MemoryMax=infinity
+MemoryHigh=infinity
+LimitMEMLOCK=infinity
+LimitNOFILE=1048576
+TasksMax=infinity
+Delegate=yes
+DelegateSubgroup=gateway
+OOMScoreAdjust=-900
+TimeoutStartSec=300
+[Install]
+WantedBy=multi-user.target

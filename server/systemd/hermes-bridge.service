@@ -1,0 +1,29 @@
+[Unit]
+Description=Hermes Bridge (muse_Hermes app bridge) — VPS
+After=network-online.target hermes-gateway.service
+Wants=network-online.target hermes-gateway.service
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/workspace/hermes/bridge
+Environment=HOME=/root
+Environment=PATH=/root/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/root/workspace/muse-watchdog/vps-hermes-bridge-start.sh
+StandardOutput=append:/root/workspace/hermes/bridge/bridge.log
+StandardError=append:/root/workspace/hermes/bridge/bridge.log
+Restart=no
+RestartSec=3
+Nice=-20
+CPUWeight=10000
+IOWeight=10000
+MemoryMax=infinity
+MemoryHigh=infinity
+LimitMEMLOCK=infinity
+LimitNOFILE=1048576
+TasksMax=infinity
+OOMScoreAdjust=-900
+TimeoutStartSec=120
+[Install]
+WantedBy=multi-user.target
